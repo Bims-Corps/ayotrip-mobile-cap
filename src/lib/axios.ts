@@ -6,9 +6,10 @@ import {
   setAccessToken,
   removeAllAuthTokens,
 } from "@/utils/token";
+import { isProtectedPath } from "@/utils/authGuard";
 import { toast } from "sonner";
-import type { SuccessApiResponse } from "@/types/core.type";
-import type { RefreshTokenResponse } from "@/types/auth.type";
+import type { SuccessApiResponse } from "@/features/core/interface/core.type";
+import type { RefreshTokenResponse } from "@/features/auth/interface/auth.type";
 
 interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -21,8 +22,8 @@ interface QueueItem {
 
 export const api = axios.create({
   baseURL: API_ENDPOINT,
-  timeout: 10000,
-  withCredentials: true,
+  timeout: 15000,
+  withCredentials: false,
   paramsSerializer: {
     indexes: null,
   },
@@ -33,8 +34,8 @@ export const api = axios.create({
 
 export const refreshApi = axios.create({
   baseURL: API_ENDPOINT,
-  timeout: 10000,
-  withCredentials: true,
+  timeout: 15000,
+  withCredentials: false,
   headers: {
     "Content-Type": "application/json",
   },
@@ -52,6 +53,22 @@ const processQueue = (error: unknown, token: string | null = null) => {
     }
   });
   failedQueue = [];
+};
+
+const handleSessionExpired = () => {
+  removeAllAuthTokens();
+  if (typeof window !== "undefined") {
+    const pathname = window.location.pathname;
+    if (isProtectedPath(pathname) && !pathname.includes("/login")) {
+      toast.error("Sesi Berakhir", {
+        description: "Sesi Anda telah berakhir. Silakan masuk kembali.",
+      });
+      const redirectPath = encodeURIComponent(
+        pathname + window.location.search,
+      );
+      window.location.href = `/login?redirect=${redirectPath}`;
+    }
+  }
 };
 
 api.interceptors.request.use((config) => {
@@ -87,20 +104,7 @@ api.interceptors.response.use(
 
     const refreshToken = getRefreshToken();
     if (!refreshToken) {
-      removeAllAuthTokens();
-      toast.error("Sesi Berakhir", {
-        description: "Sesi Anda telah berakhir. Silakan masuk kembali.",
-      });
-
-      if (typeof window !== "undefined") {
-        if (!window.location.pathname.includes("/login")) {
-          const redirectPath = encodeURIComponent(
-            window.location.pathname + window.location.search,
-          );
-          window.location.href = `/login?redirect=${redirectPath}`;
-        }
-      }
-
+      handleSessionExpired();
       return Promise.reject(error);
     }
 
@@ -116,7 +120,10 @@ api.interceptors.response.use(
       existingAuthHeader !== `Bearer ${currentAccessToken}`
     ) {
       if (typeof originalRequest.headers.set === "function") {
-        originalRequest.headers.set("Authorization", `Bearer ${currentAccessToken}`);
+        originalRequest.headers.set(
+          "Authorization",
+          `Bearer ${currentAccessToken}`,
+        );
       } else {
         originalRequest.headers.Authorization = `Bearer ${currentAccessToken}`;
       }
@@ -135,25 +142,25 @@ api.interceptors.response.use(
       return promise
         .then((newAccessToken: string) => {
           if (typeof originalRequest.headers.set === "function") {
-            originalRequest.headers.set("Authorization", `Bearer ${newAccessToken}`);
+            originalRequest.headers.set(
+              "Authorization",
+              `Bearer ${newAccessToken}`,
+            );
           } else {
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           }
           return api(originalRequest);
         })
-        .catch((queueError: unknown) => {
-          return Promise.reject(queueError);
-        });
+        .catch((queueError: unknown) => Promise.reject(queueError));
     }
 
     originalRequest._retry = true;
     isRefreshing = true;
 
     try {
-      const response = await refreshApi.post<SuccessApiResponse<RefreshTokenResponse>>(
-        "/auth/refresh",
-        { refreshToken },
-      );
+      const response = await refreshApi.post<
+        SuccessApiResponse<RefreshTokenResponse>
+      >("/auth/refresh", { refreshToken });
 
       const newAccessToken = response.data?.body?.data?.accessToken;
       if (!newAccessToken) {
@@ -164,7 +171,10 @@ api.interceptors.response.use(
       processQueue(null, newAccessToken);
 
       if (typeof originalRequest.headers.set === "function") {
-        originalRequest.headers.set("Authorization", `Bearer ${newAccessToken}`);
+        originalRequest.headers.set(
+          "Authorization",
+          `Bearer ${newAccessToken}`,
+        );
       } else {
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
       }
@@ -172,21 +182,7 @@ api.interceptors.response.use(
       return api(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError, null);
-      removeAllAuthTokens();
-
-      toast.error("Sesi Berakhir", {
-        description: "Sesi Anda telah berakhir. Silakan masuk kembali.",
-      });
-
-      if (typeof window !== "undefined") {
-        if (!window.location.pathname.includes("/login")) {
-          const redirectPath = encodeURIComponent(
-            window.location.pathname + window.location.search,
-          );
-          window.location.href = `/login?redirect=${redirectPath}`;
-        }
-      }
-
+      handleSessionExpired();
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;

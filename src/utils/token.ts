@@ -1,3 +1,5 @@
+import type { LoginResponse } from "@/features/auth/interface/auth.type";
+
 export interface JwtPayload {
   userId?: string;
   username?: string;
@@ -8,31 +10,31 @@ export interface JwtPayload {
 }
 
 export const STORAGE_KEYS = Object.freeze({
-  ACCESS_TOKEN: 'ayotrip_access_token',
-  REFRESH_TOKEN: 'ayotrip_refresh_token',
-  AUTH_USER: 'ayotrip_auth_user',
-  USER_PROFILE: 'ayotrip_user_profile',
-  IS_LOGGED_IN: 'ayotrip_is_logged_in',
+  ACCESS_TOKEN: "ayotrip_access_token",
+  REFRESH_TOKEN: "ayotrip_refresh_token",
+  AUTH_USER: "ayotrip_auth_user",
+  USER_PROFILE: "ayotrip_user_profile",
+  IS_LOGGED_IN: "ayotrip_is_logged_in",
 });
 
 /**
- * Parse standard JWT token payload securely in browser & webview
+ * Parse standard JWT token payload securely in browser & webview.
  */
 export const parseJwtPayload = <T = JwtPayload>(token: string): T | null => {
-  if (!token || typeof token !== 'string') return null;
+  if (!token || typeof token !== "string") return null;
   try {
-    const parts = token.split('.');
+    const parts = token.split(".");
     if (parts.length !== 3) return null;
     const base64Url = parts[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
     const jsonPayload =
-      typeof window !== 'undefined' && typeof window.atob === 'function'
+      typeof window !== "undefined" && typeof window.atob === "function"
         ? decodeURIComponent(
             window
               .atob(base64)
-              .split('')
-              .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-              .join('')
+              .split("")
+              .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+              .join(""),
           )
         : null;
     if (!jsonPayload) return null;
@@ -43,12 +45,11 @@ export const parseJwtPayload = <T = JwtPayload>(token: string): T | null => {
 };
 
 /**
- * Check if a JWT token has already expired
+ * Check if a JWT token has already expired.
  */
 export const isTokenExpired = (token: string): boolean => {
   const payload = parseJwtPayload(token);
   if (!payload || !payload.exp) return true;
-  // exp is in seconds, Date.now() is in milliseconds
   return Date.now() >= payload.exp * 1000;
 };
 
@@ -64,7 +65,7 @@ export const setAccessToken = (token: string): void => {
   try {
     localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, token);
   } catch (e) {
-    console.error('Failed to set access token in localStorage:', e);
+    console.error("Failed to set access token in localStorage:", e);
   }
 };
 
@@ -80,17 +81,71 @@ export const setRefreshToken = (token: string): void => {
   try {
     localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, token);
   } catch (e) {
-    console.error('Failed to set refresh token in localStorage:', e);
+    console.error("Failed to set refresh token in localStorage:", e);
   }
 };
 
-export const setAllAuthTokens = (accessToken: string, refreshToken: string): void => {
+export const saveAuthUser = (user: LoginResponse): void => {
+  try {
+    localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(user));
+    window.dispatchEvent(new Event("ayotrip_user_updated"));
+  } catch (e) {
+    console.error("Failed to save auth user in localStorage:", e);
+  }
+};
+
+export const getStoredAuthUser = (): LoginResponse | null => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.AUTH_USER);
+    if (!raw) return null;
+    return JSON.parse(raw) as LoginResponse;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Verify whether the user has an active accessToken or a valid refreshToken.
+ */
+export const hasValidAuthSession = (): boolean => {
+  const accessToken = getAccessToken();
+  const refreshToken = getRefreshToken();
+
+  const hasValidAccess = Boolean(accessToken && !isTokenExpired(accessToken));
+  const hasValidRefresh = Boolean(refreshToken && !isTokenExpired(refreshToken));
+
+  return hasValidAccess || hasValidRefresh;
+};
+
+/**
+ * Extract the authenticated accountId from stored user info or JWT payload.
+ */
+export const getCurrentAccountId = (): string | null => {
+  const storedUser = getStoredAuthUser();
+  if (storedUser?.id) return storedUser.id;
+
+  const accessToken = getAccessToken();
+  if (accessToken) {
+    const payload = parseJwtPayload(accessToken);
+    if (payload?.userId && typeof payload.userId === "string") {
+      return payload.userId;
+    }
+  }
+
+  return null;
+};
+
+export const setAllAuthTokens = (
+  accessToken: string,
+  refreshToken: string,
+): void => {
   setAccessToken(accessToken);
   setRefreshToken(refreshToken);
   try {
-    localStorage.setItem(STORAGE_KEYS.IS_LOGGED_IN, 'true');
+    localStorage.setItem(STORAGE_KEYS.IS_LOGGED_IN, "true");
+    window.dispatchEvent(new Event("ayotrip_user_updated"));
   } catch (e) {
-    console.error('Failed to update login state in localStorage:', e);
+    console.error("Failed to update login state in localStorage:", e);
   }
 };
 
@@ -100,9 +155,9 @@ export const removeAllAuthTokens = (): void => {
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.AUTH_USER);
     localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
-    localStorage.setItem(STORAGE_KEYS.IS_LOGGED_IN, 'false');
-    window.dispatchEvent(new Event('ayotrip_user_updated'));
+    localStorage.setItem(STORAGE_KEYS.IS_LOGGED_IN, "false");
+    window.dispatchEvent(new Event("ayotrip_user_updated"));
   } catch (e) {
-    console.error('Failed to remove auth tokens from localStorage:', e);
+    console.error("Failed to remove auth tokens from localStorage:", e);
   }
 };

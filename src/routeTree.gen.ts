@@ -20,7 +20,9 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as BookingTripIdRouteImport } from './routes/booking.$tripId'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
+import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as TripsTripIdRouteImport } from './routes/trips.$tripId'
+import { Route as OrdersOrderIdTicketRouteImport } from './routes/orders.$orderId_.ticket'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -77,9 +79,19 @@ const EventsEventIdRoute = EventsEventIdRouteImport.update({
   path: '/events/$eventId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TripsTripIdRoute = TripsTripIdRouteImport.update({
   id: '/trips/$tripId',
   path: '/trips/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersOrderIdTicketRoute = OrdersOrderIdTicketRouteImport.update({
+  id: '/orders/$orderId_/ticket',
+  path: '/orders/$orderId/ticket',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -95,7 +107,9 @@ export interface FileRoutesByFullPath {
   '/wishlist': typeof WishlistRoute
   '/booking/$tripId': typeof BookingTripIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/trips/$tripId': typeof TripsTripIdRoute
+  '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,7 +123,9 @@ export interface FileRoutesByTo {
   '/wishlist': typeof WishlistRoute
   '/booking/$tripId': typeof BookingTripIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/trips/$tripId': typeof TripsTripIdRoute
+  '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,7 +140,9 @@ export interface FileRoutesById {
   '/wishlist': typeof WishlistRoute
   '/booking/$tripId': typeof BookingTripIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/trips/$tripId': typeof TripsTripIdRoute
+  '/orders/$orderId_/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,7 +158,9 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/booking/$tripId'
     | '/events/$eventId'
+    | '/orders/$orderId'
     | '/trips/$tripId'
+    | '/orders/$orderId/ticket'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -154,7 +174,9 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/booking/$tripId'
     | '/events/$eventId'
+    | '/orders/$orderId'
     | '/trips/$tripId'
+    | '/orders/$orderId/ticket'
   id:
     | '__root__'
     | '/'
@@ -168,7 +190,9 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/booking/$tripId'
     | '/events/$eventId'
+    | '/orders/$orderId'
     | '/trips/$tripId'
+    | '/orders/$orderId_/ticket'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -183,7 +207,9 @@ export interface RootRouteChildren {
   WishlistRoute: typeof WishlistRoute
   BookingTripIdRoute: typeof BookingTripIdRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
+  OrdersOrderIdRoute: typeof OrdersOrderIdRoute
   TripsTripIdRoute: typeof TripsTripIdRoute
+  OrdersOrderIdTicketRoute: typeof OrdersOrderIdTicketRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -265,11 +291,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders/$orderId': {
+      id: '/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof OrdersOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trips/$tripId': {
       id: '/trips/$tripId'
       path: '/trips/$tripId'
       fullPath: '/trips/$tripId'
       preLoaderRoute: typeof TripsTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$orderId_/ticket': {
+      id: '/orders/$orderId_/ticket'
+      path: '/orders/$orderId/ticket'
+      fullPath: '/orders/$orderId/ticket'
+      preLoaderRoute: typeof OrdersOrderIdTicketRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -287,7 +327,9 @@ const rootRouteChildren: RootRouteChildren = {
   WishlistRoute: WishlistRoute,
   BookingTripIdRoute: BookingTripIdRoute,
   EventsEventIdRoute: EventsEventIdRoute,
+  OrdersOrderIdRoute: OrdersOrderIdRoute,
   TripsTripIdRoute: TripsTripIdRoute,
+  OrdersOrderIdTicketRoute: OrdersOrderIdTicketRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
