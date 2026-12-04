@@ -12,16 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BookingsRouteImport } from './routes/bookings'
-import { Route as CreateRouteImport } from './routes/create'
 import { Route as KompasRouteImport } from './routes/kompas'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as WishlistRouteImport } from './routes/wishlist'
-import { Route as BookingTripIdRouteImport } from './routes/booking.$tripId'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
-import { Route as TripsTripIdRouteImport } from './routes/trips.$tripId'
 import { Route as OrdersOrderIdTicketRouteImport } from './routes/orders.$orderId_.ticket'
 
 const IndexRoute = IndexRouteImport.update({
@@ -37,11 +34,6 @@ const AboutRoute = AboutRouteImport.update({
 const BookingsRoute = BookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CreateRoute = CreateRouteImport.update({
-  id: '/create',
-  path: '/create',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KompasRoute = KompasRouteImport.update({
@@ -69,11 +61,6 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BookingTripIdRoute = BookingTripIdRouteImport.update({
-  id: '/booking/$tripId',
-  path: '/booking/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
   id: '/events/$eventId',
   path: '/events/$eventId',
@@ -82,11 +69,6 @@ const EventsEventIdRoute = EventsEventIdRouteImport.update({
 const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
   id: '/orders/$orderId',
   path: '/orders/$orderId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TripsTripIdRoute = TripsTripIdRouteImport.update({
-  id: '/trips/$tripId',
-  path: '/trips/$tripId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersOrderIdTicketRoute = OrdersOrderIdTicketRouteImport.update({
@@ -99,32 +81,26 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bookings': typeof BookingsRoute
-  '/create': typeof CreateRoute
   '/kompas': typeof KompasRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
-  '/booking/$tripId': typeof BookingTripIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
-  '/trips/$tripId': typeof TripsTripIdRoute
   '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bookings': typeof BookingsRoute
-  '/create': typeof CreateRoute
   '/kompas': typeof KompasRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
-  '/booking/$tripId': typeof BookingTripIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
-  '/trips/$tripId': typeof TripsTripIdRoute
   '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesById {
@@ -132,16 +108,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bookings': typeof BookingsRoute
-  '/create': typeof CreateRoute
   '/kompas': typeof KompasRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
-  '/booking/$tripId': typeof BookingTripIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
-  '/trips/$tripId': typeof TripsTripIdRoute
   '/orders/$orderId_/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRouteTypes {
@@ -150,48 +123,39 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/bookings'
-    | '/create'
     | '/kompas'
     | '/login'
     | '/profile'
     | '/register'
     | '/wishlist'
-    | '/booking/$tripId'
     | '/events/$eventId'
     | '/orders/$orderId'
-    | '/trips/$tripId'
     | '/orders/$orderId/ticket'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/bookings'
-    | '/create'
     | '/kompas'
     | '/login'
     | '/profile'
     | '/register'
     | '/wishlist'
-    | '/booking/$tripId'
     | '/events/$eventId'
     | '/orders/$orderId'
-    | '/trips/$tripId'
     | '/orders/$orderId/ticket'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/bookings'
-    | '/create'
     | '/kompas'
     | '/login'
     | '/profile'
     | '/register'
     | '/wishlist'
-    | '/booking/$tripId'
     | '/events/$eventId'
     | '/orders/$orderId'
-    | '/trips/$tripId'
     | '/orders/$orderId_/ticket'
   fileRoutesById: FileRoutesById
 }
@@ -199,16 +163,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   BookingsRoute: typeof BookingsRoute
-  CreateRoute: typeof CreateRoute
   KompasRoute: typeof KompasRoute
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
   WishlistRoute: typeof WishlistRoute
-  BookingTripIdRoute: typeof BookingTripIdRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
-  TripsTripIdRoute: typeof TripsTripIdRoute
   OrdersOrderIdTicketRoute: typeof OrdersOrderIdTicketRoute
 }
 
@@ -233,13 +194,6 @@ declare module '@tanstack/react-router' {
       path: '/bookings'
       fullPath: '/bookings'
       preLoaderRoute: typeof BookingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/create': {
-      id: '/create'
-      path: '/create'
-      fullPath: '/create'
-      preLoaderRoute: typeof CreateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kompas': {
@@ -277,13 +231,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/booking/$tripId': {
-      id: '/booking/$tripId'
-      path: '/booking/$tripId'
-      fullPath: '/booking/$tripId'
-      preLoaderRoute: typeof BookingTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/events/$eventId': {
       id: '/events/$eventId'
       path: '/events/$eventId'
@@ -296,13 +243,6 @@ declare module '@tanstack/react-router' {
       path: '/orders/$orderId'
       fullPath: '/orders/$orderId'
       preLoaderRoute: typeof OrdersOrderIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/trips/$tripId': {
-      id: '/trips/$tripId'
-      path: '/trips/$tripId'
-      fullPath: '/trips/$tripId'
-      preLoaderRoute: typeof TripsTripIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/$orderId_/ticket': {
@@ -319,16 +259,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   BookingsRoute: BookingsRoute,
-  CreateRoute: CreateRoute,
   KompasRoute: KompasRoute,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
   WishlistRoute: WishlistRoute,
-  BookingTripIdRoute: BookingTripIdRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,
-  TripsTripIdRoute: TripsTripIdRoute,
   OrdersOrderIdTicketRoute: OrdersOrderIdTicketRoute,
 }
 export const routeTree = rootRouteImport
