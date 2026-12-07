@@ -1,20 +1,25 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Compass,
   ExternalLink,
   Heart,
+  Images,
   MapPin,
   PackagePlus,
+  Play,
   Share2,
   ShieldCheck,
   Sparkles,
   Users,
+  X,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -26,12 +31,16 @@ import {
   useEventDepartures,
   useEventDetail,
 } from "@/features/events/hooks/event.hook";
-import type { EventDepartureListResponse } from "@/features/events/interface/event.type";
+import type {
+  EventDepartureListResponse,
+  EventGalleryItem,
+} from "@/features/events/interface/event.type";
 import {
   formatEventDateRange,
   formatTripTypeLabel,
   getAttributeLabel,
   getEventCoverImage,
+  isVideoGalleryItem,
 } from "@/features/events/components/event.utils";
 import { CreateOrderSheet } from "@/features/orders/components/CreateOrderSheet";
 import { hasValidAuthSession } from "@/utils/token";
@@ -51,6 +60,9 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
     null,
   );
   const [isOrderSheetOpen, setIsOrderSheetOpen] = useState(false);
+  const galleryScrollRef = useRef<HTMLDivElement | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const {
     data: eventRes,
@@ -200,6 +212,19 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
   }
 
   const coverImage = getEventCoverImage(event);
+  const gallerySlides: EventGalleryItem[] =
+    Array.isArray(event.gallery) && event.gallery.length > 0
+      ? event.gallery.filter((item) => Boolean(item && item.url))
+      : [{ url: coverImage, title: event.name, filename: "" }];
+
+  const handleSlideTo = (index: number) => {
+    setActiveSlide(index);
+    const el = galleryScrollRef.current;
+    if (el) {
+      el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+    }
+  };
+
   const activePrice = activeDeparture
     ? Number(activeDeparture.price)
     : Number(event.startPrice);
@@ -212,14 +237,61 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
 
   return (
     <div className="space-y-5 pb-28 bg-[#F7F9FC]">
-      {/* Hero Cover */}
-      <div className="relative h-72 w-full bg-[#123B5D]">
-        <img
-          src={coverImage}
-          alt={event.name}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/50" />
+      {/* Hero Cover Gallery */}
+      <div className="space-y-2.5">
+        <div className="relative h-80 w-full bg-[#123B5D] overflow-hidden">
+          <div
+            ref={galleryScrollRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (el.clientWidth > 0) {
+                const idx = Math.round(el.scrollLeft / el.clientWidth);
+                if (idx !== activeSlide) setActiveSlide(idx);
+              }
+            }}
+            className="flex h-full w-full overflow-x-auto snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+          >
+            {gallerySlides.map((slide, idx) => {
+              const isVideo = isVideoGalleryItem(slide);
+              return (
+                <div
+                  key={`${slide.url}-${idx}`}
+                  className="relative w-full h-80 shrink-0 snap-center"
+                >
+                  {isVideo ? (
+                    <video
+                      src={slide.url}
+                      controls
+                      playsInline
+                      muted
+                      className="w-full h-full object-cover bg-black"
+                    />
+                  ) : (
+                    <img
+                      src={slide.url}
+                      alt={slide.title || event.name}
+                      onClick={() => setLightboxIndex(idx)}
+                      className="w-full h-full object-cover cursor-pointer"
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/45 pointer-events-none" />
+
+          {gallerySlides.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(activeSlide)}
+              className="absolute top-16 right-4 z-10 inline-flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-md text-white px-2.5 py-1 text-[10px] font-bold border border-white/20"
+            >
+              <Images className="w-3 h-3 text-[#F4A340]" />
+              <span>
+                {activeSlide + 1} / {gallerySlides.length}
+              </span>
+            </button>
+          )}
 
         <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
           <button
@@ -283,6 +355,127 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
           </h1>
         </div>
       </div>
+
+        {gallerySlides.length > 1 && (
+          <div className="px-4 flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            {gallerySlides.map((thumb, idx) => {
+              const isVideo = isVideoGalleryItem(thumb);
+              return (
+                <button
+                  key={`thumb-${thumb.url}-${idx}`}
+                  type="button"
+                  onClick={() => handleSlideTo(idx)}
+                  className={`relative h-14 w-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
+                    idx === activeSlide
+                      ? "border-[#2878A5] ring-2 ring-[#2878A5]/25"
+                      : "border-transparent opacity-70"
+                  }`}
+                >
+                  {isVideo ? (
+                    <>
+                      <video
+                        src={thumb.url}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover bg-black"
+                      />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+                        <Play className="w-3.5 h-3.5 text-white fill-white" />
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={thumb.url}
+                      alt={thumb.title || event.name}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {lightboxIndex !== null && gallerySlides[lightboxIndex] && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div
+            className="flex items-center justify-between text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="min-w-0 pr-3">
+              <p className="text-sm font-bold truncate">
+                {gallerySlides[lightboxIndex].title || event.name}
+              </p>
+              <p className="text-[11px] text-white/60">
+                {lightboxIndex + 1} / {gallerySlides.length}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              className="h-9 w-9 rounded-full bg-white/15 flex items-center justify-center text-white shrink-0"
+              aria-label="Tutup galeri"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div
+            className="relative flex-1 flex items-center justify-center my-4 min-h-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {gallerySlides.length > 1 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxIndex(
+                    (lightboxIndex - 1 + gallerySlides.length) %
+                      gallerySlides.length,
+                  )
+                }
+                className="absolute left-1 z-10 h-9 w-9 rounded-full bg-black/60 text-white flex items-center justify-center border border-white/20"
+                aria-label="Sebelumnya"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            )}
+
+            {isVideoGalleryItem(gallerySlides[lightboxIndex]) ? (
+              <video
+                key={gallerySlides[lightboxIndex].url}
+                src={gallerySlides[lightboxIndex].url}
+                controls
+                autoPlay
+                className="max-h-[75vh] max-w-full rounded-xl bg-black"
+              />
+            ) : (
+              <img
+                src={gallerySlides[lightboxIndex].url}
+                alt={gallerySlides[lightboxIndex].title || event.name}
+                className="max-h-[75vh] max-w-full object-contain rounded-xl"
+              />
+            )}
+
+            {gallerySlides.length > 1 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxIndex((lightboxIndex + 1) % gallerySlides.length)
+                }
+                className="absolute right-1 z-10 h-9 w-9 rounded-full bg-black/60 text-white flex items-center justify-center border border-white/20"
+                aria-label="Berikutnya"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="px-4 space-y-5">
         {/* Stats Row */}
@@ -496,8 +689,8 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
                 size="sm"
                 onClick={() =>
                   openGoogleMaps(
-                    event.destination.coordinates,
-                    event.destination.displayName,
+                    event.destination?.coordinates || "",
+                    event.destination?.displayName || "",
                   )
                 }
                 className="h-8 px-3 text-[10px] border-[#E7ECF0] text-[#123B5D] gap-1 rounded-xl font-bold"

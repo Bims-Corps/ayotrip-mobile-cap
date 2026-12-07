@@ -8,7 +8,9 @@ import {
   Clock,
   Compass,
   Heart,
+  Images,
   MapPin,
+  Play,
   Radio,
   Search,
   Share2,
@@ -29,6 +31,8 @@ import type {
 import {
   formatTripTypeLabel,
   getEventCoverImage,
+  getPrimaryGalleryItem,
+  isVideoGalleryItem,
 } from "@/features/events/components/event.utils";
 import { wishlistService } from "@/services/wishlistService";
 
@@ -347,6 +351,13 @@ export function EventExploreView() {
               "id-ID",
             );
             const cover = getEventCoverImage(event);
+            const primaryMedia = getPrimaryGalleryItem(event.gallery);
+            const isVideoCover = Boolean(
+              primaryMedia && isVideoGalleryItem(primaryMedia),
+            );
+            const galleryCount = Array.isArray(event.gallery)
+              ? event.gallery.length
+              : 0;
             const isLiked = favoriteIds.includes(event.id);
 
             return (
@@ -357,14 +368,31 @@ export function EventExploreView() {
                 className="block group"
               >
                 <Card className="overflow-hidden border-[#E7ECF0] bg-white hover:border-[#2878A5]/40 transition-all shadow-sm hover:shadow-md rounded-2xl">
-                  <div className="relative h-44 w-full overflow-hidden bg-[#F7F9FC]">
-                    <img
-                      src={cover}
-                      alt={event.name}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="relative h-52 w-full overflow-hidden bg-[#F7F9FC]">
+                    {isVideoCover && primaryMedia ? (
+                      <>
+                        <video
+                          src={primaryMedia.url}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <span className="h-10 w-10 rounded-full bg-black/55 backdrop-blur-xs text-white flex items-center justify-center border border-white/25">
+                            <Play className="w-4 h-4 fill-white ml-0.5" />
+                          </span>
+                        </span>
+                      </>
+                    ) : (
+                      <img
+                        src={cover}
+                        alt={event.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
                     <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
                       {event.isOnAir ? (
@@ -422,6 +450,12 @@ export function EventExploreView() {
                       </div>
 
                       <div className="flex items-center gap-1.5 text-[10px] shrink-0">
+                        {galleryCount > 1 && (
+                          <span className="bg-black/55 px-2 py-0.5 rounded-md border border-white/20 font-semibold text-white flex items-center gap-1">
+                            <Images className="w-3 h-3 text-[#F4A340]" />
+                            {galleryCount}
+                          </span>
+                        )}
                         <span className="bg-black/50 px-2 py-0.5 rounded-md border border-white/20 font-semibold text-white flex items-center gap-1">
                           <Clock className="w-3 h-3 text-[#F4A340]" />
                           {event.dayDuration}H

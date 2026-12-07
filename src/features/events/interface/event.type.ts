@@ -39,11 +39,17 @@ export interface EventDepartureAddonItem {
   description?: string;
 }
 
+export interface EventGalleryItem {
+  url: string;
+  title: string;
+  filename: string;
+}
+
 export interface EventListResponse {
   id: string;
   providerId: string;
   createdBy: string;
-  destinationId: string;
+  destinationId: string | null;
   slug: string;
   name: string;
   dayDuration: number;
@@ -55,7 +61,8 @@ export interface EventListResponse {
   attributesInclude: Array<string | EventAttributeItem>;
   attributesExclude: Array<string | EventAttributeItem>;
   tag: string[];
-  regencyId: string;
+  gallery?: EventGalleryItem[];
+  regencyId: string | null;
   typeId: string;
   startPrice: string;
   tripType: TripType | string;
@@ -63,8 +70,8 @@ export interface EventListResponse {
   updatedAt: string;
   liked: number;
   attended: number;
-  destination: EventDestinationSummary;
-  eventRegency: EventRegencySummary;
+  destination: EventDestinationSummary | null;
+  eventRegency: EventRegencySummary | null;
   provider: EventProviderSummary;
   coverImage?: string;
 }
@@ -94,36 +101,25 @@ export interface DetailedDestination {
   addressName: string;
   provinceId: string;
   regencyId: string;
-  districtId: string | null;
-  villageId: string | null;
   coordinates: string;
   createdAt: string;
   updatedAt: string;
   createdBy: string;
-  village?: {
-    id: string;
-    districtId: string;
-    name: string;
-    createdAt: string;
-  } | null;
-  district?: {
-    id: string;
-    regencyId: string;
-    name: string;
-    altName?: string;
-    createdAt: string;
-  } | null;
   regency?: {
     id: string;
     provinceId: string;
     name: string;
     altName?: string;
+    latitude?: number | null;
+    longitude?: number | null;
     createdAt: string;
   } | null;
   province?: {
     id: string;
     name: string;
     altName?: string;
+    latitude?: number | null;
+    longitude?: number | null;
     createdAt: string;
   } | null;
   creator?: {
@@ -139,7 +135,7 @@ export interface EventDetailResponse {
   id: string;
   providerId: string;
   createdBy: string;
-  destinationId: string;
+  destinationId: string | null;
   slug: string;
   name: string;
   dayDuration: number;
@@ -151,7 +147,8 @@ export interface EventDetailResponse {
   attributesInclude: Array<string | EventAttributeItem>;
   attributesExclude: Array<string | EventAttributeItem>;
   tag: string[];
-  regencyId: string;
+  gallery?: EventGalleryItem[];
+  regencyId: string | null;
   typeId: string;
   startPrice: string;
   tripType: TripType | string;
@@ -173,7 +170,8 @@ export interface EventDetailResponse {
       avatarUrl?: string | null;
     };
   };
-  destination: DetailedDestination;
+  destination: DetailedDestination | null;
+  eventRegency?: EventRegencySummary | null;
   timeline?: unknown;
   eventDepartures: EventDepartureListResponse[];
   coverImage?: string;

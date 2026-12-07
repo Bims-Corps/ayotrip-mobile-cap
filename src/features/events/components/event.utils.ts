@@ -1,4 +1,7 @@
-import type { EventAttributeItem } from "@/features/events/interface/event.type";
+import type {
+  EventAttributeItem,
+  EventGalleryItem,
+} from "@/features/events/interface/event.type";
 
 export const TRIP_TYPE_LABELS: Record<
   string,
@@ -34,10 +37,28 @@ export function getAttributeLabel(
   return attrLookup?.get(str) || str;
 }
 
+export function isVideoGalleryItem(
+  item: Pick<EventGalleryItem, "url" | "filename">,
+): boolean {
+  return /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(item.filename || item.url);
+}
+
+export function getPrimaryGalleryItem(
+  gallery?: EventGalleryItem[] | null,
+): EventGalleryItem | null {
+  if (!Array.isArray(gallery)) return null;
+  const valid = gallery.filter((item) => Boolean(item && item.url));
+  if (valid.length === 0) return null;
+  return valid.find((item) => !isVideoGalleryItem(item)) ?? valid[0];
+}
+
 export function getEventCoverImage(item: {
+  gallery?: EventGalleryItem[] | null;
   coverImage?: string;
   name?: string;
 }): string {
+  const primary = getPrimaryGalleryItem(item.gallery);
+  if (primary && !isVideoGalleryItem(primary)) return primary.url;
   if (item.coverImage) return item.coverImage;
   const nameLower = (item.name || "").toLowerCase();
   if (nameLower.includes("kawah") || nameLower.includes("putih")) {
