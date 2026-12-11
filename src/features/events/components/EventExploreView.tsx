@@ -175,7 +175,7 @@ export function EventExploreView() {
 
       {/* Kompas Shortcut */}
       <Link
-        to="/kompas"
+        to="/compass"
         className="flex items-center justify-between p-3 rounded-2xl bg-white border border-[#E7ECF0] hover:border-[#2878A5]/40 shadow-xs transition-all"
       >
         <div className="flex items-center gap-2.5">

@@ -72,7 +72,8 @@ function RootComponent() {
     currentPath === "/bookings" ||
     currentPath.startsWith("/orders") ||
     currentPath === "/wishlist" ||
-    currentPath === "/kompas";
+    currentPath === "/compass" ||
+    currentPath === "/near-mosque";
 
   return (
     <div className="min-h-screen bg-[#EEF2F6] text-[#172B3A] flex flex-col justify-between items-center selection:bg-[#123B5D] selection:text-white font-sans">

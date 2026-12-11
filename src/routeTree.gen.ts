@@ -11,8 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookingsRouteImport } from './routes/bookings'
-import { Route as KompasRouteImport } from './routes/kompas'
+import { Route as CompassRouteImport } from './routes/compass'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NearMosqueRouteImport } from './routes/near-mosque'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as WishlistRouteImport } from './routes/wishlist'
@@ -35,14 +36,19 @@ const BookingsRoute = BookingsRouteImport.update({
   path: '/bookings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const KompasRoute = KompasRouteImport.update({
-  id: '/kompas',
-  path: '/kompas',
+const CompassRoute = CompassRouteImport.update({
+  id: '/compass',
+  path: '/compass',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NearMosqueRoute = NearMosqueRouteImport.update({
+  id: '/near-mosque',
+  path: '/near-mosque',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -105,8 +111,9 @@ const OrdersOrderIdTicketRoute = OrdersOrderIdTicketRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bookings': typeof BookingsRoute
-  '/kompas': typeof KompasRoute
+  '/compass': typeof CompassRoute
   '/login': typeof LoginRoute
+  '/near-mosque': typeof NearMosqueRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
@@ -122,8 +129,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bookings': typeof BookingsRoute
-  '/kompas': typeof KompasRoute
+  '/compass': typeof CompassRoute
   '/login': typeof LoginRoute
+  '/near-mosque': typeof NearMosqueRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
@@ -140,8 +148,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/bookings': typeof BookingsRoute
-  '/kompas': typeof KompasRoute
+  '/compass': typeof CompassRoute
   '/login': typeof LoginRoute
+  '/near-mosque': typeof NearMosqueRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
@@ -159,8 +168,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/bookings'
-    | '/kompas'
+    | '/compass'
     | '/login'
+    | '/near-mosque'
     | '/profile'
     | '/register'
     | '/wishlist'
@@ -176,8 +186,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/bookings'
-    | '/kompas'
+    | '/compass'
     | '/login'
+    | '/near-mosque'
     | '/profile'
     | '/register'
     | '/wishlist'
@@ -193,8 +204,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/bookings'
-    | '/kompas'
+    | '/compass'
     | '/login'
+    | '/near-mosque'
     | '/profile'
     | '/register'
     | '/wishlist'
@@ -211,8 +223,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BookingsRoute: typeof BookingsRoute
-  KompasRoute: typeof KompasRoute
+  CompassRoute: typeof CompassRoute
   LoginRoute: typeof LoginRoute
+  NearMosqueRoute: typeof NearMosqueRoute
   ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
   WishlistRoute: typeof WishlistRoute
@@ -242,11 +255,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/kompas': {
-      id: '/kompas'
-      path: '/kompas'
-      fullPath: '/kompas'
-      preLoaderRoute: typeof KompasRouteImport
+    '/compass': {
+      id: '/compass'
+      path: '/compass'
+      fullPath: '/compass'
+      preLoaderRoute: typeof CompassRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/near-mosque': {
+      id: '/near-mosque'
+      path: '/near-mosque'
+      fullPath: '/near-mosque'
+      preLoaderRoute: typeof NearMosqueRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -339,8 +359,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BookingsRoute: BookingsRoute,
-  KompasRoute: KompasRoute,
+  CompassRoute: CompassRoute,
   LoginRoute: LoginRoute,
+  NearMosqueRoute: NearMosqueRoute,
   ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
   WishlistRoute: WishlistRoute,

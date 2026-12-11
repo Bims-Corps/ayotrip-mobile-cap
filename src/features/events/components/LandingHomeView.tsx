@@ -157,7 +157,7 @@ export function LandingHomeView() {
           </Link>
 
           <Link
-            to="/kompas"
+            to="/compass"
             className="p-2.5 rounded-2xl bg-white border border-[#E7ECF0] flex flex-col items-center justify-center gap-1.5 text-center shadow-2xs active:scale-95 transition-transform"
           >
             <div className="h-9 w-9 rounded-xl bg-sky-50 flex items-center justify-center text-[#2878A5]">

@@ -241,13 +241,26 @@ export function ProfileView() {
             </Link>
 
             <Link
-              to="/kompas"
+              to="/compass"
               className="flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
             >
               <div className="flex items-center gap-3">
                 <Compass className="w-4 h-4 text-[#F4A340]" />
                 <span className="font-medium text-[#172B3A]">
-                  Kompas &amp; Arah Kiblat
+                  Kompas Kiblat
+                </span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#7B8794]" />
+            </Link>
+
+            <Link
+              to="/near-mosque"
+              className="flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <MapPin className="w-4 h-4 text-[#2E9D70]" />
+                <span className="font-medium text-[#172B3A]">
+                  Masjid Terdekat
                 </span>
               </div>
               <ChevronRight className="w-4 h-4 text-[#7B8794]" />
@@ -399,12 +412,23 @@ export function ProfileView() {
           </Link>
 
           <Link
-            to="/kompas"
+            to="/compass"
             className="w-full flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
           >
             <div className="flex items-center gap-3">
               <Compass className="w-4 h-4 text-[#F4A340]" />
-              <span className="font-medium">Kompas &amp; Arah Kiblat</span>
+              <span className="font-medium">Kompas Kiblat</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#7B8794]" />
+          </Link>
+
+          <Link
+            to="/near-mosque"
+            className="w-full flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <MapPin className="w-4 h-4 text-[#2E9D70]" />
+              <span className="font-medium">Masjid Terdekat</span>
             </div>
             <ChevronRight className="w-4 h-4 text-[#7B8794]" />
           </Link>
