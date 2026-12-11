@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ChevronRight,
+  Compass,
   Edit3,
   Heart,
   KeyRound,
@@ -11,7 +12,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  ShieldCheck,
   TicketCheck,
   User,
   UserPlus,
@@ -201,27 +201,53 @@ export function ProfileView() {
         </div>
 
         <Card className="bg-white border-[#E7ECF0] rounded-2xl shadow-sm overflow-hidden">
+          <CardHeader className="py-2.5 px-4 bg-[#F7F9FC]/70 border-b border-[#E7ECF0]">
+            <CardTitle className="text-xs font-bold text-[#7B8794] uppercase tracking-wider">
+              Menu &amp; Layanan
+            </CardTitle>
+          </CardHeader>
           <CardContent className="p-0 text-xs divide-y divide-[#E7ECF0]">
             <Link
-              to="/wishlist"
-              className="flex items-center justify-between p-3.5 hover:bg-[#F7F9FC]"
+              to="/bookings"
+              className="flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
             >
               <div className="flex items-center gap-3">
-                <Heart className="w-4 h-4 text-[#D9534F]" />
+                <TicketCheck className="w-4 h-4 text-[#2878A5]" />
                 <span className="font-medium text-[#172B3A]">
-                  Event Favorit Tersimpan ({favoritesCount})
+                  Pesanan &amp; E-Ticket
                 </span>
               </div>
               <ChevronRight className="w-4 h-4 text-[#7B8794]" />
             </Link>
+
             <Link
-              to="/about"
-              className="flex items-center justify-between p-3.5 hover:bg-[#F7F9FC]"
+              to="/wishlist"
+              className="flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
             >
               <div className="flex items-center gap-3">
-                <ShieldCheck className="w-4 h-4 text-[#2E9D70]" />
+                <Heart className="w-4 h-4 text-[#D9534F]" />
                 <span className="font-medium text-[#172B3A]">
-                  Tentang Aplikasi AyoTrip
+                  Event Favorit
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {favoritesCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-50 text-[#D9534F] text-[10px] font-bold">
+                    {favoritesCount}
+                  </span>
+                )}
+                <ChevronRight className="w-4 h-4 text-[#7B8794]" />
+              </div>
+            </Link>
+
+            <Link
+              to="/kompas"
+              className="flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Compass className="w-4 h-4 text-[#F4A340]" />
+                <span className="font-medium text-[#172B3A]">
+                  Kompas &amp; Arah Kiblat
                 </span>
               </div>
               <ChevronRight className="w-4 h-4 text-[#7B8794]" />
@@ -332,7 +358,63 @@ export function ProfileView() {
       <Card className="bg-white border-[#E7ECF0] text-[#172B3A] rounded-2xl shadow-sm overflow-hidden">
         <CardHeader className="py-2.5 px-4 bg-[#F7F9FC]/70 border-b border-[#E7ECF0]">
           <CardTitle className="text-xs font-bold text-[#7B8794] uppercase tracking-wider">
-            Akun & Keamanan
+            Menu &amp; Layanan
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0 text-xs divide-y divide-[#E7ECF0]">
+          <Link
+            to="/bookings"
+            className="w-full flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <TicketCheck className="w-4 h-4 text-[#2E9D70]" />
+              <span className="font-medium">Pesanan &amp; E-Ticket</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {ordersCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#EBF3F8] text-[#123B5D] text-[10px] font-bold">
+                  {ordersCount} Order
+                </span>
+              )}
+              <ChevronRight className="w-4 h-4 text-[#7B8794]" />
+            </div>
+          </Link>
+
+          <Link
+            to="/wishlist"
+            className="w-full flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Heart className="w-4 h-4 text-[#D9534F]" />
+              <span className="font-medium">Event Favorit</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {favoritesCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-rose-50 text-[#D9534F] text-[10px] font-bold">
+                  {favoritesCount}
+                </span>
+              )}
+              <ChevronRight className="w-4 h-4 text-[#7B8794]" />
+            </div>
+          </Link>
+
+          <Link
+            to="/kompas"
+            className="w-full flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Compass className="w-4 h-4 text-[#F4A340]" />
+              <span className="font-medium">Kompas &amp; Arah Kiblat</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#7B8794]" />
+          </Link>
+        </CardContent>
+      </Card>
+
+      <Card className="bg-white border-[#E7ECF0] text-[#172B3A] rounded-2xl shadow-sm overflow-hidden">
+        <CardHeader className="py-2.5 px-4 bg-[#F7F9FC]/70 border-b border-[#E7ECF0]">
+          <CardTitle className="text-xs font-bold text-[#7B8794] uppercase tracking-wider">
+            Akun &amp; Keamanan
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0 text-xs divide-y divide-[#E7ECF0]">
@@ -357,28 +439,6 @@ export function ProfileView() {
             </div>
             <ChevronRight className="w-4 h-4 text-[#7B8794]" />
           </button>
-
-          <Link
-            to="/bookings"
-            className="w-full flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <TicketCheck className="w-4 h-4 text-[#2E9D70]" />
-              <span className="font-medium">Pesanan & E-Ticket</span>
-            </div>
-            <ChevronRight className="w-4 h-4 text-[#7B8794]" />
-          </Link>
-
-          <Link
-            to="/about"
-            className="w-full flex items-center justify-between p-3.5 hover:bg-[#F7F9FC] transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="w-4 h-4 text-[#7B8794]" />
-              <span className="font-medium">Tentang Aplikasi</span>
-            </div>
-            <ChevronRight className="w-4 h-4 text-[#7B8794]" />
-          </Link>
         </CardContent>
       </Card>
 

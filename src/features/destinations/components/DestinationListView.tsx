@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, Compass, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { InfiniteScrollTrigger } from "@/components/shared";
+import { InfiniteScrollTrigger, StickyTopBar } from "@/components/shared";
 import { useInfiniteDestinationList } from "@/features/destinations/hooks/destination.hook";
 import {
   DestinationCard,
@@ -65,8 +65,8 @@ export function DestinationListView({
 
   return (
     <div className="min-h-full bg-[#F7F9FC] pb-6">
-      {/* Sticky Header + Submit-based Search */}
-      <div className="sticky top-[61px] z-20 bg-white/95 backdrop-blur-md border-b border-[#E7ECF0] px-4 py-3 space-y-2.5">
+      {/* Fixed Top Bar + Submit-based Search */}
+      <StickyTopBar className="px-4 py-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -118,7 +118,7 @@ export function DestinationListView({
             Cari
           </Button>
         </form>
-      </div>
+      </StickyTopBar>
 
       {/* Content */}
       <div className="px-4 pt-4">

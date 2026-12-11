@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Compass, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { InfiniteScrollTrigger } from "@/components/shared";
+import { InfiniteScrollTrigger, StickyTopBar } from "@/components/shared";
 import { useInfiniteDepartureList } from "@/features/events/hooks/event.hook";
 import {
   DepartureCard,
@@ -108,17 +108,77 @@ export function DepartureCatalogView({
     );
   };
 
+  const filterControls = (
+    <>
+      <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-[#7B8794] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Input
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Cari nama trip..."
+            className="pl-9 pr-8 h-10 rounded-xl bg-white border-[#E7ECF0] text-xs"
+          />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7B8794]"
+              aria-label="Hapus pencarian"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+        <Button
+          type="submit"
+          size="sm"
+          className="h-10 px-3.5 rounded-xl bg-[#123B5D] hover:bg-[#0e2f4a] text-white text-xs font-bold shrink-0"
+        >
+          Cari
+        </Button>
+        <DepartureFilterSheet
+          values={searchParams}
+          onApply={onUpdateSearch}
+          hideDestinationFilter={hideDestinationFilter}
+        />
+      </form>
+
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {DEPARTURE_PRESETS.map((preset) => {
+          const active = activePreset === preset.value;
+          return (
+            <button
+              key={preset.value}
+              type="button"
+              onClick={() => handleSelectPreset(preset.value)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition-all ${
+                active
+                  ? "bg-[#123B5D] text-white border-[#123B5D] shadow-xs"
+                  : "bg-white text-[#7B8794] border-[#E7ECF0] hover:text-[#172B3A]"
+              }`}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <DepartureActiveFilterChips
+        values={searchParams}
+        onUpdate={onUpdateSearch}
+        hideDestinationFilter={hideDestinationFilter}
+      />
+    </>
+  );
+
   return (
     <div className={embedded ? "space-y-3" : "min-h-full bg-[#F7F9FC] pb-6"}>
-      {/* Sticky Header & Controls */}
-      <div
-        className={
-          embedded
-            ? "bg-[#F7F9FC] space-y-2.5"
-            : "sticky top-[61px] z-20 bg-white/95 backdrop-blur-md border-b border-[#E7ECF0] px-4 py-3 space-y-2.5"
-        }
-      >
-        {!embedded && (
+      {/* Fixed Header & Controls (or Inline when embedded) */}
+      {embedded ? (
+        <div className="bg-[#F7F9FC] space-y-2.5">{filterControls}</div>
+      ) : (
+        <StickyTopBar className="px-4 py-3 space-y-2.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -139,70 +199,10 @@ export function DepartureCatalogView({
               </p>
             </div>
           </div>
-        )}
 
-        {/* Submit-based Search + Filter Sheet Trigger */}
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#7B8794] absolute left-3 top-1/2 -translate-y-1/2" />
-            <Input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari nama trip..."
-              className="pl-9 pr-8 h-10 rounded-xl bg-white border-[#E7ECF0] text-xs"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7B8794]"
-                aria-label="Hapus pencarian"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-          <Button
-            type="submit"
-            size="sm"
-            className="h-10 px-3.5 rounded-xl bg-[#123B5D] hover:bg-[#0e2f4a] text-white text-xs font-bold shrink-0"
-          >
-            Cari
-          </Button>
-          <DepartureFilterSheet
-            values={searchParams}
-            onApply={onUpdateSearch}
-            hideDestinationFilter={hideDestinationFilter}
-          />
-        </form>
-
-        {/* Presets Bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {DEPARTURE_PRESETS.map((preset) => {
-            const active = activePreset === preset.value;
-            return (
-              <button
-                key={preset.value}
-                type="button"
-                onClick={() => handleSelectPreset(preset.value)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition-all ${
-                  active
-                    ? "bg-[#123B5D] text-white border-[#123B5D] shadow-xs"
-                    : "bg-white text-[#7B8794] border-[#E7ECF0] hover:text-[#172B3A]"
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <DepartureActiveFilterChips
-          values={searchParams}
-          onUpdate={onUpdateSearch}
-          hideDestinationFilter={hideDestinationFilter}
-        />
-      </div>
+          {filterControls}
+        </StickyTopBar>
+      )}
 
       {/* Results List */}
       <div className={embedded ? "space-y-3" : "px-4 pt-4 space-y-3"}>

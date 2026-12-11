@@ -7,7 +7,11 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { AsyncSearchSelect, InfiniteScrollTrigger } from "@/components/shared";
+import {
+  AsyncSearchSelect,
+  InfiniteScrollTrigger,
+  StickyTopBar,
+} from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -181,8 +185,8 @@ export function TravelAgentListView({
 
   return (
     <div className="min-h-full bg-[#F7F9FC] pb-6 relative">
-      {/* Sticky Filter Bar */}
-      <div className="sticky top-[61px] z-20 bg-white/95 backdrop-blur-md border-b border-[#E7ECF0] px-4 py-3 space-y-2.5">
+      {/* Fixed Filter Bar */}
+      <StickyTopBar className="px-4 py-3 space-y-2.5">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -455,7 +459,7 @@ export function TravelAgentListView({
             )}
           </div>
         )}
-      </div>
+      </StickyTopBar>
 
       {/* Results List */}
       <div className="px-4 pt-4">
