@@ -270,6 +270,8 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
                     <img
                       src={slide.url}
                       alt={slide.title || event.name}
+                      loading="lazy"
+                      decoding="async"
                       onClick={() => setLightboxIndex(idx)}
                       className="w-full h-full object-cover cursor-pointer"
                     />
@@ -388,6 +390,8 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
                     <img
                       src={thumb.url}
                       alt={thumb.title || event.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   )}
@@ -534,7 +538,11 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
         </div>
 
         {/* Provider */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E7ECF0] space-y-3 shadow-sm">
+        <Link
+          to="/travel-agents/$providerId"
+          params={{ providerId: event.providerId || event.provider.id || "" }}
+          className="block p-4 rounded-2xl bg-white border border-[#E7ECF0] space-y-3 shadow-sm hover:border-[#2878A5]/50 transition-colors"
+        >
           <div className="flex items-center justify-between pb-2 border-b border-[#E7ECF0]">
             <span className="text-xs font-bold text-[#172B3A] uppercase tracking-wider flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#2E9D70]" />
@@ -545,29 +553,31 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            {event.provider.logoUrl && (
-              <img
-                src={event.provider.logoUrl}
-                alt={event.provider.brandName}
-                className="w-12 h-12 rounded-xl object-cover border border-[#E7ECF0] shrink-0"
-              />
-            )}
-            <div className="space-y-0.5 min-w-0">
-              <h3 className="text-sm font-extrabold text-[#172B3A] truncate">
-                {event.provider.brandName}
-              </h3>
-              <p className="text-xs text-[#7B8794] truncate">
-                {event.provider.brandLegalName}
-              </p>
-              {event.provider.nibNumber && (
-                <p className="text-[10px] font-mono text-[#2878A5] font-semibold">
-                  NIB: {event.provider.nibNumber}
-                </p>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {event.provider.logoUrl && (
+                <img
+                  src={event.provider.logoUrl}
+                  alt={event.provider.brandName}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-12 h-12 rounded-xl object-cover border border-[#E7ECF0] shrink-0"
+                />
               )}
+              <div className="space-y-0.5 min-w-0">
+                <h3 className="text-sm font-extrabold text-[#172B3A] truncate">
+                  {event.provider.brandName}
+                </h3>
+                <p className="text-xs text-[#7B8794] truncate">
+                  {event.provider.brandLegalName}
+                </p>
+              </div>
             </div>
+            <span className="text-[11px] font-bold text-[#2878A5] shrink-0">
+              Lihat Profil →
+            </span>
           </div>
-        </div>
+        </Link>
 
         {/* Departures Section */}
         <div className="space-y-3">
@@ -667,10 +677,21 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
         {/* Destination Info */}
         {event.destination && (
           <div className="p-4 rounded-2xl bg-white border border-[#E7ECF0] space-y-2.5 shadow-sm">
-            <h3 className="text-xs font-bold text-[#123B5D] uppercase tracking-wider flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#F4A340]" />
-              Lokasi Destinasi
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold text-[#123B5D] uppercase tracking-wider flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[#F4A340]" />
+                Lokasi Destinasi
+              </h3>
+              <Link
+                to="/destinations/$destinationId"
+                params={{
+                  destinationId: event.destinationId || event.destination.id,
+                }}
+                className="text-[11px] font-bold text-[#2878A5] hover:underline"
+              >
+                Detail Destinasi →
+              </Link>
+            </div>
             <div>
               <h4 className="text-sm font-extrabold text-[#172B3A]">
                 {event.destination.displayName}

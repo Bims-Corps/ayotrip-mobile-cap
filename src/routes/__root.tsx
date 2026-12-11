@@ -11,6 +11,7 @@ import {
   Heart,
   Home,
   LogIn,
+  Map as Peta,
   Sparkles,
   TicketCheck,
   User,
@@ -52,6 +53,10 @@ function RootComponent() {
   const pendingOrdersCount = isLoggedIn ? (pendingOrdersRes?.meta?.total ?? 0) : 0;
   const isOrdersActive =
     currentPath === "/bookings" || currentPath.startsWith("/orders");
+  const isExploreActive =
+    currentPath.startsWith("/events") ||
+    currentPath.startsWith("/destinations") ||
+    currentPath.startsWith("/travel-agents");
 
   return (
     <div className="min-h-screen bg-[#EEF2F6] text-[#172B3A] flex flex-col justify-between items-center selection:bg-[#123B5D] selection:text-white font-sans">
@@ -104,10 +109,10 @@ function RootComponent() {
         </main>
 
         {!isAuthPage && (
-          <nav className="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur-lg border-t border-[#E7ECF0] px-4 py-2 flex items-center justify-around safe-area-bottom shadow-[0_-4px_16px_rgba(18,59,93,0.06)]">
+          <nav className="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur-lg border-t border-[#E7ECF0] px-2 py-2 flex items-center justify-around safe-area-bottom shadow-[0_-4px_16px_rgba(18,59,93,0.06)]">
             <Link
               to="/"
-              className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl transition-all ${
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all ${
                 currentPath === "/"
                   ? "text-[#123B5D] font-bold"
                   : "text-[#7B8794] hover:text-[#172B3A]"
@@ -125,8 +130,28 @@ function RootComponent() {
             </Link>
 
             <Link
+              to="/events"
+              search={{}}
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all ${
+                isExploreActive
+                  ? "text-[#123B5D] font-bold"
+                  : "text-[#7B8794] hover:text-[#172B3A]"
+              }`}
+            >
+              <Peta
+                className={`w-5 h-5 ${
+                  isExploreActive ? "text-[#123B5D]" : "text-[#7B8794]"
+                }`}
+              />
+              <span className="text-[10px] tracking-tight">Jelajah</span>
+              {isExploreActive && (
+                <span className="w-1 h-1 rounded-full bg-[#123B5D] mt-0.5" />
+              )}
+            </Link>
+
+            <Link
               to="/bookings"
-              className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl transition-all relative ${
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all relative ${
                 isOrdersActive
                   ? "text-[#123B5D] font-bold"
                   : "text-[#7B8794] hover:text-[#172B3A]"
@@ -150,7 +175,7 @@ function RootComponent() {
 
             <Link
               to="/wishlist"
-              className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl transition-all ${
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all ${
                 currentPath === "/wishlist"
                   ? "text-[#123B5D] font-bold"
                   : "text-[#7B8794] hover:text-[#172B3A]"
@@ -171,7 +196,7 @@ function RootComponent() {
 
             <Link
               to="/profile"
-              className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl transition-all ${
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl transition-all ${
                 currentPath === "/profile"
                   ? "text-[#123B5D] font-bold"
                   : "text-[#7B8794] hover:text-[#172B3A]"

@@ -197,8 +197,70 @@ export interface EventListQueryParams {
   eventType?: string[];
   destination?: string;
   region?: string[];
+  attributes?: string[];
   days?: number;
   minPrice?: number;
   maxPrice?: number;
+  dateRangeStart?: string;
+  dateRangeEnd?: string;
   providerId?: string;
+}
+
+export type DeparturePreset = "newest" | "soonest" | "popular" | "almost_full";
+
+export interface DeparturePublicListItem {
+  id: string;
+  eventId: string;
+  tripType: TripType | string;
+  seatAvailable: number;
+  startDate: string;
+  endDate: string;
+  duration: number;
+  isActive: boolean;
+  isFull: boolean;
+  price: string | number;
+  createdAt: string;
+  updatedAt: string;
+  addons?: Array<EventDepartureAddonItem | number | string>;
+  event: {
+    id: string;
+    name: string;
+    slug: string;
+    summary?: string | null;
+    dayDuration: number;
+    seatCapacity: number;
+    startPrice: string | number;
+    tripType: TripType | string;
+    isOnAir: boolean;
+    isAllowAddon: boolean;
+    gallery?: EventGalleryItem[] | null;
+    coverImage?: string | null;
+    destination?: EventDestinationSummary | null;
+    eventRegency?: EventRegencySummary | null;
+    provider?: EventProviderSummary | null;
+    type?: {
+      id: string;
+      displayName: string;
+    } | null;
+  };
+}
+
+export interface DeparturePublicListQueryParams {
+  page?: number;
+  limit?: number;
+  providerId?: string;
+  onlyPublic?: boolean;
+  preset?: DeparturePreset;
+  search?: string;
+  searchTarget?: string;
+  tripType?: TripType | "ALL";
+  destination?: string;
+  eventType?: string[];
+  days?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  dateRangeStart?: string;
+  dateRangeEnd?: string;
+  sort?: "asc" | "desc";
+  sortTarget?: string;
 }

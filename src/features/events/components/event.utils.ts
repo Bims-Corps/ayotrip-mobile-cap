@@ -54,7 +54,7 @@ export function getPrimaryGalleryItem(
 
 export function getEventCoverImage(item: {
   gallery?: EventGalleryItem[] | null;
-  coverImage?: string;
+  coverImage?: string | null;
   name?: string;
 }): string {
   const primary = getPrimaryGalleryItem(item.gallery);

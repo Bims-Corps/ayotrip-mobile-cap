@@ -17,8 +17,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
+import { Route as DestinationsDestinationIdRouteImport } from './routes/destinations.$destinationId'
+import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
+import { Route as TravelAgentsIndexRouteImport } from './routes/travel-agents.index'
+import { Route as TravelAgentsProviderIdRouteImport } from './routes/travel-agents.$providerId'
 import { Route as OrdersOrderIdTicketRouteImport } from './routes/orders.$orderId_.ticket'
 
 const IndexRoute = IndexRouteImport.update({
@@ -61,6 +66,22 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DestinationsIndexRoute = DestinationsIndexRouteImport.update({
+  id: '/destinations/',
+  path: '/destinations/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DestinationsDestinationIdRoute =
+  DestinationsDestinationIdRouteImport.update({
+    id: '/destinations/$destinationId',
+    path: '/destinations/$destinationId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EventsIndexRoute = EventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
   id: '/events/$eventId',
   path: '/events/$eventId',
@@ -69,6 +90,16 @@ const EventsEventIdRoute = EventsEventIdRouteImport.update({
 const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
   id: '/orders/$orderId',
   path: '/orders/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TravelAgentsIndexRoute = TravelAgentsIndexRouteImport.update({
+  id: '/travel-agents/',
+  path: '/travel-agents/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TravelAgentsProviderIdRoute = TravelAgentsProviderIdRouteImport.update({
+  id: '/travel-agents/$providerId',
+  path: '/travel-agents/$providerId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersOrderIdTicketRoute = OrdersOrderIdTicketRouteImport.update({
@@ -86,8 +117,13 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
+  '/destinations/$destinationId': typeof DestinationsDestinationIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/travel-agents/$providerId': typeof TravelAgentsProviderIdRoute
+  '/destinations/': typeof DestinationsIndexRoute
+  '/events/': typeof EventsIndexRoute
+  '/travel-agents/': typeof TravelAgentsIndexRoute
   '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesByTo {
@@ -99,8 +135,13 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
+  '/destinations/$destinationId': typeof DestinationsDestinationIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/travel-agents/$providerId': typeof TravelAgentsProviderIdRoute
+  '/destinations': typeof DestinationsIndexRoute
+  '/events': typeof EventsIndexRoute
+  '/travel-agents': typeof TravelAgentsIndexRoute
   '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesById {
@@ -113,8 +154,13 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/wishlist': typeof WishlistRoute
+  '/destinations/$destinationId': typeof DestinationsDestinationIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/travel-agents/$providerId': typeof TravelAgentsProviderIdRoute
+  '/destinations/': typeof DestinationsIndexRoute
+  '/events/': typeof EventsIndexRoute
+  '/travel-agents/': typeof TravelAgentsIndexRoute
   '/orders/$orderId_/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRouteTypes {
@@ -128,8 +174,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/register'
     | '/wishlist'
+    | '/destinations/$destinationId'
     | '/events/$eventId'
     | '/orders/$orderId'
+    | '/travel-agents/$providerId'
+    | '/destinations/'
+    | '/events/'
+    | '/travel-agents/'
     | '/orders/$orderId/ticket'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -141,8 +192,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/register'
     | '/wishlist'
+    | '/destinations/$destinationId'
     | '/events/$eventId'
     | '/orders/$orderId'
+    | '/travel-agents/$providerId'
+    | '/destinations'
+    | '/events'
+    | '/travel-agents'
     | '/orders/$orderId/ticket'
   id:
     | '__root__'
@@ -154,8 +210,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/register'
     | '/wishlist'
+    | '/destinations/$destinationId'
     | '/events/$eventId'
     | '/orders/$orderId'
+    | '/travel-agents/$providerId'
+    | '/destinations/'
+    | '/events/'
+    | '/travel-agents/'
     | '/orders/$orderId_/ticket'
   fileRoutesById: FileRoutesById
 }
@@ -168,8 +229,13 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
   WishlistRoute: typeof WishlistRoute
+  DestinationsDestinationIdRoute: typeof DestinationsDestinationIdRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
+  TravelAgentsProviderIdRoute: typeof TravelAgentsProviderIdRoute
+  DestinationsIndexRoute: typeof DestinationsIndexRoute
+  EventsIndexRoute: typeof EventsIndexRoute
+  TravelAgentsIndexRoute: typeof TravelAgentsIndexRoute
   OrdersOrderIdTicketRoute: typeof OrdersOrderIdTicketRoute
 }
 
@@ -231,6 +297,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/destinations/': {
+      id: '/destinations/'
+      path: '/destinations'
+      fullPath: '/destinations/'
+      preLoaderRoute: typeof DestinationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/destinations/$destinationId': {
+      id: '/destinations/$destinationId'
+      path: '/destinations/$destinationId'
+      fullPath: '/destinations/$destinationId'
+      preLoaderRoute: typeof DestinationsDestinationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/$eventId': {
       id: '/events/$eventId'
       path: '/events/$eventId'
@@ -243,6 +330,20 @@ declare module '@tanstack/react-router' {
       path: '/orders/$orderId'
       fullPath: '/orders/$orderId'
       preLoaderRoute: typeof OrdersOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/travel-agents/': {
+      id: '/travel-agents/'
+      path: '/travel-agents'
+      fullPath: '/travel-agents/'
+      preLoaderRoute: typeof TravelAgentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/travel-agents/$providerId': {
+      id: '/travel-agents/$providerId'
+      path: '/travel-agents/$providerId'
+      fullPath: '/travel-agents/$providerId'
+      preLoaderRoute: typeof TravelAgentsProviderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/$orderId_/ticket': {
@@ -264,8 +365,13 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
   WishlistRoute: WishlistRoute,
+  DestinationsDestinationIdRoute: DestinationsDestinationIdRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,
+  TravelAgentsProviderIdRoute: TravelAgentsProviderIdRoute,
+  DestinationsIndexRoute: DestinationsIndexRoute,
+  EventsIndexRoute: EventsIndexRoute,
+  TravelAgentsIndexRoute: TravelAgentsIndexRoute,
   OrdersOrderIdTicketRoute: OrdersOrderIdTicketRoute,
 }
 export const routeTree = rootRouteImport

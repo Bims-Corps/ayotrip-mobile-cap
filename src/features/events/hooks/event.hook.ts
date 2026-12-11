@@ -1,12 +1,25 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import { eventApi } from "@/features/events/apis/event.api";
-import type { EventListQueryParams } from "@/features/events/interface/event.type";
+import type {
+  DeparturePublicListQueryParams,
+  EventListQueryParams,
+} from "@/features/events/interface/event.type";
 import type { QueryConfig } from "@/features/core/interface/core.type";
 import { STALE_TIME } from "@/utils/config";
 
 export const eventKeys = {
   all: ["events"] as const,
   list: (params?: EventListQueryParams) => ["events", params] as const,
+  infiniteList: (params?: Omit<EventListQueryParams, "page">) =>
+    ["events", "infinite", params] as const,
+  allDepartures: (params?: DeparturePublicListQueryParams) =>
+    ["event-departures", "all", params] as const,
+  infiniteDepartures: (params?: Omit<DeparturePublicListQueryParams, "page">) =>
+    ["event-departures", "infinite", params] as const,
   detail: (eventId: string) => ["event", eventId] as const,
   departures: (eventId: string, params?: Record<string, unknown>) =>
     ["event", eventId, "departures", params] as const,
@@ -27,6 +40,74 @@ export function useEventList(
     enabled: config?.enabled ?? true,
     placeholderData: keepPreviousData,
     queryFn: () => eventApi.list(params),
+  });
+}
+
+export function useInfiniteEventList(
+  params?: Omit<EventListQueryParams, "page">,
+  config?: QueryConfig,
+) {
+  const limit = params?.limit ?? 10;
+  return useInfiniteQuery({
+    queryKey: eventKeys.infiniteList(params),
+    initialPageParam: 1,
+    retry: config?.retry ?? false,
+    staleTime: config?.staleTime ?? STALE_TIME,
+    enabled: config?.enabled ?? true,
+    queryFn: ({ pageParam }) =>
+      eventApi.list({
+        ...params,
+        page: pageParam,
+        limit,
+      }),
+    getNextPageParam: (lastPage) => {
+      const meta = lastPage?.meta;
+      if (meta && meta.page < meta.totalPages) {
+        return meta.page + 1;
+      }
+      return undefined;
+    },
+  });
+}
+
+export function useDepartureList(
+  params?: DeparturePublicListQueryParams,
+  config?: QueryConfig,
+) {
+  return useQuery({
+    queryKey: eventKeys.allDepartures(params),
+    retry: config?.retry ?? false,
+    staleTime: config?.staleTime ?? STALE_TIME,
+    enabled: config?.enabled ?? true,
+    placeholderData: keepPreviousData,
+    queryFn: () => eventApi.listAllDepartures(params),
+  });
+}
+
+export function useInfiniteDepartureList(
+  params?: Omit<DeparturePublicListQueryParams, "page">,
+  config?: QueryConfig,
+) {
+  const limit = params?.limit ?? 10;
+  return useInfiniteQuery({
+    queryKey: eventKeys.infiniteDepartures(params),
+    initialPageParam: 1,
+    retry: config?.retry ?? false,
+    staleTime: config?.staleTime ?? STALE_TIME,
+    enabled: config?.enabled ?? true,
+    queryFn: ({ pageParam }) =>
+      eventApi.listAllDepartures({
+        ...params,
+        page: pageParam,
+        limit,
+      }),
+    getNextPageParam: (lastPage) => {
+      const meta = lastPage?.meta;
+      if (meta && meta.page < meta.totalPages) {
+        return meta.page + 1;
+      }
+      return undefined;
+    },
   });
 }
 

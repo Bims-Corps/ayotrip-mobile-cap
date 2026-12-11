@@ -4,6 +4,8 @@ import type {
   SuccessListApiResponse,
 } from "@/features/core/interface/core.type";
 import type {
+  DeparturePublicListItem,
+  DeparturePublicListQueryParams,
   EventAttributeItem,
   EventDepartureAddonItem,
   EventDepartureListResponse,
@@ -37,9 +39,14 @@ export const eventApi = {
       if (params.region && params.region.length > 0) {
         cleanParams.region = params.region;
       }
+      if (params.attributes && params.attributes.length > 0) {
+        cleanParams.attributes = params.attributes;
+      }
       if (params.days) cleanParams.days = params.days;
       if (params.minPrice !== undefined) cleanParams.minPrice = params.minPrice;
       if (params.maxPrice !== undefined) cleanParams.maxPrice = params.maxPrice;
+      if (params.dateRangeStart) cleanParams.dateRangeStart = params.dateRangeStart;
+      if (params.dateRangeEnd) cleanParams.dateRangeEnd = params.dateRangeEnd;
       if (params.providerId) cleanParams.providerId = params.providerId;
     }
 
@@ -50,6 +57,43 @@ export const eventApi = {
         paramsSerializer: { indexes: null },
       },
     );
+    return data.body;
+  },
+
+  listAllDepartures: async (params?: DeparturePublicListQueryParams) => {
+    const cleanParams: Record<string, unknown> = {};
+    if (params) {
+      if (params.page) cleanParams.page = params.page;
+      if (params.limit) cleanParams.limit = params.limit;
+      if (params.providerId) cleanParams.providerId = params.providerId;
+      if (params.onlyPublic !== undefined) cleanParams.onlyPublic = params.onlyPublic;
+      if (params.preset) cleanParams.preset = params.preset;
+      if (params.search && params.search.trim()) {
+        cleanParams.search = params.search.trim();
+        cleanParams.searchTarget = params.searchTarget || "event.name";
+      }
+      if (params.tripType && params.tripType !== "ALL") {
+        cleanParams.tripType = params.tripType;
+      }
+      if (params.destination) cleanParams.destination = params.destination;
+      if (params.eventType && params.eventType.length > 0) {
+        cleanParams.eventType = params.eventType;
+      }
+      if (params.days) cleanParams.days = params.days;
+      if (params.minPrice !== undefined) cleanParams.minPrice = params.minPrice;
+      if (params.maxPrice !== undefined) cleanParams.maxPrice = params.maxPrice;
+      if (params.dateRangeStart) cleanParams.dateRangeStart = params.dateRangeStart;
+      if (params.dateRangeEnd) cleanParams.dateRangeEnd = params.dateRangeEnd;
+      if (params.sort) cleanParams.sort = params.sort;
+      if (params.sortTarget) cleanParams.sortTarget = params.sortTarget;
+    }
+
+    const { data } = await api.get<
+      SuccessListApiResponse<DeparturePublicListItem[]>
+    >("/event/departure/all/", {
+      params: cleanParams,
+      paramsSerializer: { indexes: null },
+    });
     return data.body;
   },
 
