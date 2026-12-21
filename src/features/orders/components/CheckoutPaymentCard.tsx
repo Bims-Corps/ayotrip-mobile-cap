@@ -27,6 +27,7 @@ import {
   PaymentCountdown,
   formatRupiah,
 } from "@/features/orders/components/OrderStatusBadge";
+import { openExternalUrl } from "@/utils/helper";
 
 interface CheckoutPaymentCardProps {
   order: OrderDetailResponse;
@@ -34,18 +35,7 @@ interface CheckoutPaymentCardProps {
 }
 
 async function openMidtransGatewayUrl(url: string) {
-  if (Capacitor.isNativePlatform()) {
-    try {
-      await Browser.open({
-        url,
-        presentationStyle: "popover",
-      });
-      return;
-    } catch {
-      // Fallback below
-    }
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
+  await openExternalUrl(url);
 }
 
 export function CheckoutPaymentCard({

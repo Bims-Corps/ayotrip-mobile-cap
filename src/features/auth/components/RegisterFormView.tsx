@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { registerSchema } from "@/features/auth/interface/auth.schema";
 import { useSignUp } from "@/features/auth/hooks/auth.hook";
 import { extractApiErrorMessage } from "@/features/core/interface/core.type";
+import { BRAND_NAME } from "@/utils/config";
 
 export function RegisterFormView() {
   const [displayName, setDisplayName] = useState("");
@@ -109,7 +110,7 @@ export function RegisterFormView() {
           <Sparkles className="w-6 h-6 text-[#F4A340]" />
         </div>
         <h1 className="text-xl font-black text-[#172B3A]">
-          Daftar Akun AyoTrip
+          Daftar Akun {BRAND_NAME}
         </h1>
         <p className="text-xs text-[#7B8794] max-w-xs mx-auto">
           Buat akun untuk mulai memesan paket perjalanan wisata dan menyimpan

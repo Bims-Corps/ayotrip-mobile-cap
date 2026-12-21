@@ -28,6 +28,8 @@ import {
   formatDateTime,
   formatRupiah,
 } from "@/features/orders/components/OrderStatusBadge";
+import { BRAND_NAME } from "@/utils/config";
+import { openExternalMaps } from "@/utils/helper";
 
 interface ETicketViewProps {
   orderId: string;
@@ -164,7 +166,7 @@ export function ETicketView({ orderId }: ETicketViewProps) {
   };
 
   const handleShareTicket = () => {
-    const shareText = `E-Ticket AyoTrip #${order.orderNumber} — ${mainItem?.eventName || "Perjalanan Wisata"} (${totalSeats} Kursi)`;
+    const shareText = `E-Ticket ${BRAND_NAME} #${order.orderNumber} — ${mainItem?.eventName || "Perjalanan Wisata"} (${totalSeats} Kursi)`;
     if (navigator.share) {
       navigator
         .share({
@@ -181,12 +183,9 @@ export function ETicketView({ orderId }: ETicketViewProps) {
 
   const openGoogleMaps = () => {
     if (!eventDetail?.destination) return;
-    const query =
-      eventDetail.destination.coordinates ||
-      eventDetail.destination.displayName;
-    window.open(
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
-      "_blank",
+    openExternalMaps(
+      eventDetail.destination.coordinates,
+      eventDetail.destination.displayName,
     );
   };
 
@@ -224,7 +223,7 @@ export function ETicketView({ orderId }: ETicketViewProps) {
             </div>
             <div className="min-w-0">
               <span className="text-[10px] uppercase tracking-wider font-bold text-[#F4A340] block">
-                AyoTrip E-Ticket Resmi
+                {BRAND_NAME} E-Ticket Resmi
               </span>
               <h1 className="text-base font-black truncate">
                 #{order.orderNumber}

@@ -6,6 +6,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 // https://vite.dev/config/
 export default defineConfig({
+  envPrefix: ['VITE_', 'BRAND_'],
   plugins: [
     TanStackRouterVite({
       target: 'react',

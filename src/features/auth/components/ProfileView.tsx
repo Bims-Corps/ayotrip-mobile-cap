@@ -43,6 +43,7 @@ import {
 import { useMyOrders } from "@/features/orders/hooks/order.hook";
 import { getStoredAuthUser, hasValidAuthSession } from "@/utils/token";
 import { wishlistService } from "@/services/wishlistService";
+import { BRAND_NAME } from "@/utils/config";
 
 export function ProfileView() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => hasValidAuthSession());
@@ -97,7 +98,7 @@ export function ProfileView() {
     serverProfile?.displayName ||
     fallbackUser?.profile?.displayName ||
     fallbackUser?.username ||
-    "Traveler AyoTrip";
+    `Traveler ${BRAND_NAME}`;
   const email = serverProfile?.account?.email || fallbackUser?.email || "-";
   const phone =
     serverProfile?.account?.phoneNumber || fallbackUser?.phoneNumber || "-";
@@ -488,7 +489,7 @@ export function ProfileView() {
               Edit Profil Pengguna
             </DialogTitle>
             <DialogDescription className="text-xs text-[#7B8794]">
-              Perubahan disimpan langsung ke profil akun AyoTrip Anda.
+              Perubahan disimpan langsung ke profil akun {BRAND_NAME} Anda.
             </DialogDescription>
           </DialogHeader>
 

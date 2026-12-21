@@ -2,11 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import authApi from "@/features/auth/apis/auth.api";
-import { STALE_TIME } from "@/utils/config";
+import { BRAND_NAME, STALE_TIME } from "@/utils/config";
 import {
   hasValidAuthSession,
   removeAllAuthTokens,
   saveAuthUser,
+  saveAuthUserFromProfile,
   setAllAuthTokens,
 } from "@/utils/token";
 import { sanitizeRedirectTarget } from "@/utils/authGuard";
@@ -152,6 +153,75 @@ export function useSignUp() {
   });
 }
 
+export function useGoogleExchange() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const TOAST_ID = "google-exchange-toast";
+
+  return useMutation({
+    mutationFn: (code: string) => authApi.exchangeGoogleCode(code),
+    onMutate: () => {
+      toast.loading("Menyelesaikan login Google...", { id: TOAST_ID });
+    },
+    onError: (error: unknown) => {
+      const msg = extractApiErrorMessage(
+        error,
+        "Sesi autentikasi Google tidak valid atau kedaluwarsa.",
+      );
+      toast.error("Login Google Gagal", {
+        id: TOAST_ID,
+        description: msg,
+      });
+      navigate({
+        to: "/login",
+        search: { oauth_error: msg },
+        replace: true,
+      });
+    },
+    onSuccess: async (response) => {
+      const data = response?.body?.data;
+      if (!data?.accessToken || !data?.refreshToken) {
+        toast.error("Login Google Gagal", {
+          id: TOAST_ID,
+          description: "Token sesi dari server tidak lengkap.",
+        });
+        navigate({
+          to: "/login",
+          search: { oauth_error: "Token sesi tidak valid." },
+          replace: true,
+        });
+        return;
+      }
+
+      setAllAuthTokens(data.accessToken, data.refreshToken);
+
+      try {
+        const profileRes = await authApi.profile();
+        if (profileRes?.body?.data) {
+          saveAuthUserFromProfile(profileRes.body.data);
+        }
+      } catch {
+        // Profile query below will retry in background if needed
+      }
+
+      queryClient.invalidateQueries({ queryKey: authKeys.profile });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+
+      toast.success("Login Google Berhasil", {
+        id: TOAST_ID,
+        description: `Selamat datang di ${BRAND_NAME}.`,
+      });
+
+      const safeRedirect = sanitizeRedirectTarget(data.redirect);
+      if (safeRedirect) {
+        navigate({ href: safeRedirect, replace: true });
+      } else {
+        navigate({ to: "/", replace: true });
+      }
+    },
+  });
+}
+
 export function useSignOut() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -176,7 +246,7 @@ export function useSignOut() {
       queryClient.clear();
       toast.success("Berhasil Keluar", {
         id: TOAST_ID,
-        description: "Anda telah keluar dari akun AyoTrip.",
+        description: `Anda telah keluar dari akun ${BRAND_NAME}.`,
       });
       navigate({ to: "/", replace: true });
     },

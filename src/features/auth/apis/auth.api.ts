@@ -2,6 +2,7 @@ import { api, refreshApi } from "@/lib/axios";
 import type { SuccessApiResponse } from "@/features/core/interface/core.type";
 import type {
   CheckTokenResponse,
+  GoogleExchangeResponse,
   LoginResponse,
   ProfileResponse,
   RefreshTokenPayload,
@@ -63,7 +64,16 @@ export const authApi = {
   refreshToken: async (payload: RefreshTokenPayload) => {
     const response = await refreshApi.post<
       SuccessApiResponse<RefreshTokenResponse>
-    >("/auth/refresh", payload);
+    >("/auth/refresh", {
+      refreshToken: payload.refreshToken,
+      rotate: payload.rotate ?? true,
+    });
+    return response.data;
+  },
+  exchangeGoogleCode: async (code: string) => {
+    const response = await refreshApi.post<
+      SuccessApiResponse<GoogleExchangeResponse>
+    >("/auth/google/exchange", { code });
     return response.data;
   },
   checkToken: async () => {

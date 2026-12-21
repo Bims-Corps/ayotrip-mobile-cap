@@ -3,9 +3,13 @@ import {
   createRootRouteWithContext,
   Link,
   Outlet,
+  useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
+import { Capacitor } from "@capacitor/core";
+import { App } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
 import {
   Building2,
   Home,
@@ -18,6 +22,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { useProfile } from "@/features/auth/hooks/auth.hook";
 import { useMyOrders } from "@/features/orders/hooks/order.hook";
 import { formatUrlServer, getInitials } from "@/utils/helper";
+import { BRAND_CAPTION, BRAND_LOGO, BRAND_NAME } from "@/utils/config";
 import { getStoredAuthUser, hasValidAuthSession } from "@/utils/token";
 
 export interface RouterContext {
@@ -28,11 +33,29 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
 });
 
+const ALLOWED_DEEP_LINK_PREFIXES = [
+  "/auth/google/callback",
+  "/transaction/success",
+  "/transaction/failed",
+  "/orders/",
+  "/events/",
+  "/destinations/",
+  "/travel-agents/",
+  "/bookings",
+  "/wishlist",
+  "/profile",
+] as const;
+
 function RootComponent() {
+  const navigate = useNavigate();
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
-  const isAuthPage = currentPath === "/login" || currentPath === "/register";
+  const isAuthPage =
+    currentPath === "/login" ||
+    currentPath === "/register" ||
+    currentPath === "/auth/google/callback";
   const [isLoggedIn, setIsLoggedIn] = useState(() => hasValidAuthSession());
+  const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
     const updateAuth = () => {
@@ -44,6 +67,37 @@ function RootComponent() {
       window.removeEventListener("ayotrip_user_updated", updateAuth);
     };
   }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let appUrlHandle: { remove: () => Promise<void> } | null = null;
+
+    App.addListener("appUrlOpen", async ({ url }) => {
+      if (!url) return;
+      try {
+        const parsed = new URL(url);
+        const internalTarget = `${parsed.pathname}${parsed.search}`;
+        const isAllowed = ALLOWED_DEEP_LINK_PREFIXES.some((prefix) =>
+          parsed.pathname.startsWith(prefix),
+        );
+        if (!isAllowed) return;
+
+        await Browser.close().catch(() => {});
+        navigate({ href: internalTarget });
+      } catch {
+        // Ignore malformed deep link URLs
+      }
+    })
+      .then((handle) => {
+        appUrlHandle = handle;
+      })
+      .catch(() => {});
+
+    return () => {
+      appUrlHandle?.remove().catch(() => {});
+    };
+  }, [navigate]);
 
   const { data: pendingOrdersRes } = useMyOrders(
     { page: 1, limit: 1, status: "PENDING" },
@@ -85,15 +139,26 @@ function RootComponent() {
             className="fixed top-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur-md border-b border-x border-[#E7ECF0] px-4 pt-3 pb-3 flex items-center justify-between"
           >
             <Link to="/" className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-[#123B5D] to-[#2878A5] flex items-center justify-center text-white font-bold shadow-sm shadow-[#123B5D]/25 shrink-0">
-                <Sparkles className="w-5 h-5 text-[#F4A340]" />
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-[#123B5D] to-[#2878A5] flex items-center justify-center text-white font-bold shadow-sm shadow-[#123B5D]/25 shrink-0 overflow-hidden p-1">
+                {BRAND_LOGO && !logoError ? (
+                  <img
+                    src={BRAND_LOGO}
+                    alt={BRAND_NAME}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setLogoError(true)}
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <Sparkles className="w-5 h-5 text-[#F4A340]" />
+                )}
               </div>
               <div className="min-w-0">
                 <span className="font-extrabold text-base tracking-tight text-[#172B3A] block leading-none">
-                  AyoTrip
+                  {BRAND_NAME}
                 </span>
                 <p className="text-[11px] text-[#7B8794] mt-0.5 truncate">
-                  Jelajahi Pesona Nusantara
+                  {BRAND_CAPTION}
                 </p>
               </div>
             </Link>

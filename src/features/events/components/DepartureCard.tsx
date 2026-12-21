@@ -13,6 +13,7 @@ import {
 } from "@/features/events/components/event.utils";
 import { wishlistService } from "@/services/wishlistService";
 import { formatRupiah, formatUrlServer, getInitials } from "@/utils/helper";
+import { BRAND_NAME } from "@/utils/config";
 
 interface DepartureCardProps {
   item: DeparturePublicListItem;
@@ -55,7 +56,7 @@ export function DepartureCard({
     event.eventRegency?.name ||
     "Nusantara";
   const providerLogo = formatUrlServer(event.provider?.logoUrl);
-  const providerName = event.provider?.brandName || "Mitra AyoTrip";
+  const providerName = event.provider?.brandName || `Mitra ${BRAND_NAME}`;
   const isClosed = !item.isActive || item.isFull || item.seatAvailable <= 0;
 
   if (variant === "compact") {

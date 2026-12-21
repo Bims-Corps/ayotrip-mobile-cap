@@ -43,6 +43,9 @@ import {
   isVideoGalleryItem,
 } from "@/features/events/components/event.utils";
 import { CreateOrderSheet } from "@/features/orders/components/CreateOrderSheet";
+import { BRAND_NAME } from "@/utils/config";
+import { openExternalMaps, stripHtml } from "@/utils/helper";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import { hasValidAuthSession } from "@/utils/token";
 import { wishlistService } from "@/services/wishlistService";
 
@@ -126,7 +129,7 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
       navigator
         .share({
           title: event.name,
-          text: `Lihat event ${event.name} oleh ${event.provider.brandName} di AyoTrip!`,
+          text: `Lihat event ${event.name} oleh ${event.provider.brandName} di ${BRAND_NAME}!`,
           url,
         })
         .catch(() => {});
@@ -136,10 +139,8 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
     }
   };
 
-  const openGoogleMaps = (coordinates: string, destinationName: string) => {
-    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || destinationName)}`;
-    window.open(url, "_blank");
-  };
+  const isProviderUnavailable =
+    event?.provider?.isActive === false || event?.provider?.isBanned === true;
 
   const handleBookClick = () => {
     if (!hasValidAuthSession()) {
@@ -150,6 +151,14 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
       navigate({
         to: "/login",
         search: { redirect: `/events/${eventId}` },
+      });
+      return;
+    }
+
+    if (isProviderUnavailable) {
+      toast.error("Mitra Penyelenggara Tidak Aktif", {
+        description:
+          "Event ini sementara tidak dapat dipesan karena mitra penyelenggara sedang nonaktif.",
       });
       return;
     }
@@ -229,11 +238,15 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
     ? Number(activeDeparture.price)
     : Number(event.startPrice);
   const canBookSelected = Boolean(
-    activeDeparture &&
+    !isProviderUnavailable &&
+      activeDeparture &&
       activeDeparture.isActive &&
       !activeDeparture.isFull &&
       activeDeparture.seatAvailable > 0,
   );
+  const resolvedSummary = event.summary?.trim() || stripHtml(event.description);
+  const sanitizedDescription = sanitizeHtml(event.description);
+  const sanitizedDestinationContent = sanitizeHtml(event.destination?.content);
 
   return (
     <div className="space-y-5 pb-28 bg-[#F7F9FC]">
@@ -511,17 +524,32 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
           </div>
         </div>
 
-        {/* Summary & Tags */}
-        <div className="space-y-2">
-          <div className="p-4 rounded-2xl bg-white border border-[#E7ECF0] space-y-1.5 shadow-sm">
-            <span className="text-[10px] font-bold text-[#123B5D] uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#2878A5]" />
-              Ringkasan Kegiatan
-            </span>
-            <p className="text-xs text-[#172B3A] leading-relaxed font-medium">
-              {event.summary}
-            </p>
-          </div>
+        {/* Summary, Description & Tags */}
+        <div className="space-y-3">
+          {resolvedSummary && (
+            <div className="p-4 rounded-2xl bg-white border border-[#E7ECF0] space-y-1.5 shadow-sm">
+              <span className="text-[10px] font-bold text-[#123B5D] uppercase tracking-wider flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-[#2878A5]" />
+                Ringkasan Kegiatan
+              </span>
+              <p className="text-xs text-[#172B3A] leading-relaxed font-medium">
+                {resolvedSummary}
+              </p>
+            </div>
+          )}
+
+          {sanitizedDescription && (
+            <div className="p-4 rounded-2xl bg-white border border-[#E7ECF0] space-y-2 shadow-sm">
+              <span className="text-[10px] font-bold text-[#123B5D] uppercase tracking-wider flex items-center gap-1">
+                <Compass className="w-3.5 h-3.5 text-[#2878A5]" />
+                Deskripsi Lengkap
+              </span>
+              <div
+                className="text-xs text-[#172B3A] leading-relaxed space-y-2 overflow-hidden [&_h1]:text-sm [&_h1]:font-extrabold [&_h1]:text-[#172B3A] [&_h2]:text-xs [&_h2]:font-bold [&_h2]:text-[#123B5D] [&_p]:text-[#172B3A] [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:text-[#172B3A] [&_a]:text-[#2878A5] [&_a]:underline [&_img]:rounded-xl [&_img]:my-2"
+                dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
+              />
+            </div>
+          )}
 
           {event.tag && event.tag.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -548,9 +576,15 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
               <ShieldCheck className="w-4 h-4 text-[#2E9D70]" />
               Penyelenggara Resmi
             </span>
-            <span className="text-[10px] font-bold text-[#2E9D70] bg-emerald-50 px-2 py-0.5 rounded-full border border-[#2E9D70]/30">
-              Verified Partner
-            </span>
+            {isProviderUnavailable ? (
+              <span className="text-[10px] font-bold text-[#D9534F] bg-rose-50 px-2 py-0.5 rounded-full border border-[#D9534F]/30">
+                Mitra Nonaktif
+              </span>
+            ) : (
+              <span className="text-[10px] font-bold text-[#2E9D70] bg-emerald-50 px-2 py-0.5 rounded-full border border-[#2E9D70]/30">
+                Verified Partner
+              </span>
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-3">
@@ -709,9 +743,9 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  openGoogleMaps(
-                    event.destination?.coordinates || "",
-                    event.destination?.displayName || "",
+                  openExternalMaps(
+                    event.destination?.coordinates,
+                    event.destination?.displayName,
                   )
                 }
                 className="h-8 px-3 text-[10px] border-[#E7ECF0] text-[#123B5D] gap-1 rounded-xl font-bold"
@@ -724,15 +758,15 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
         )}
 
         {/* Rich Destination Content */}
-        {event.destination?.content && (
+        {sanitizedDestinationContent && (
           <div className="space-y-2">
             <h3 className="text-xs font-bold text-[#123B5D] uppercase tracking-wider flex items-center gap-1.5">
               <Compass className="w-4 h-4 text-[#2878A5]" />
               Panduan & Atraksi Wisata
             </h3>
             <div
-              className="p-4 rounded-2xl bg-white border border-[#E7ECF0] text-[#172B3A] leading-relaxed text-xs overflow-hidden shadow-sm [&_h1]:text-[#172B3A] [&_h2]:text-[#123B5D] [&_p]:text-[#172B3A] [&_li]:text-[#172B3A]"
-              dangerouslySetInnerHTML={{ __html: event.destination.content }}
+              className="p-4 rounded-2xl bg-white border border-[#E7ECF0] text-[#172B3A] leading-relaxed text-xs overflow-hidden shadow-sm [&_h1]:text-[#172B3A] [&_h2]:text-[#123B5D] [&_p]:text-[#172B3A] [&_li]:text-[#172B3A] [&_a]:text-[#2878A5] [&_a]:underline"
+              dangerouslySetInnerHTML={{ __html: sanitizedDestinationContent }}
             />
           </div>
         )}
@@ -804,15 +838,17 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
 
         <Button
           type="button"
-          disabled={departures.length > 0 && !canBookSelected}
+          disabled={(departures.length > 0 && !canBookSelected) || isProviderUnavailable}
           onClick={handleBookClick}
           className="bg-[#123B5D] hover:bg-[#0e2f4a] text-white font-black text-xs h-11 px-5 rounded-xl shadow-md"
         >
-          {departures.length === 0
-            ? "Jadwal Belum Dibuka"
-            : !canBookSelected
-              ? "Jadwal Tidak Tersedia"
-              : "Pesan Kursi"}
+          {isProviderUnavailable
+            ? "Mitra Nonaktif"
+            : departures.length === 0
+              ? "Jadwal Belum Dibuka"
+              : !canBookSelected
+                ? "Jadwal Tidak Tersedia"
+                : "Pesan Kursi"}
         </Button>
       </div>
 

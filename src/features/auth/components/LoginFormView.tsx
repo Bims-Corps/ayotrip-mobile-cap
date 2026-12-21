@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import {
   AlertCircle,
   ArrowLeft,
@@ -17,22 +19,50 @@ import { Input } from "@/components/ui/input";
 import { loginSchema } from "@/features/auth/interface/auth.schema";
 import { useSignIn } from "@/features/auth/hooks/auth.hook";
 import { extractApiErrorMessage } from "@/features/core/interface/core.type";
+import { sanitizeRedirectTarget } from "@/utils/authGuard";
+import { API_ENDPOINT, BRAND_NAME } from "@/utils/config";
 
 interface LoginFormViewProps {
   redirectTarget?: string;
   registeredEmail?: string;
+  oauthError?: string;
 }
 
 export function LoginFormView({
   redirectTarget,
   registeredEmail,
+  oauthError,
 }: LoginFormViewProps) {
   const [email, setEmail] = useState(registeredEmail || "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const signInMutation = useSignIn(redirectTarget);
+
+  const handleGoogleSignIn = async () => {
+    setIsGoogleLoading(true);
+    const base = API_ENDPOINT.replace(/\/+$/, "");
+    const safeRedirect = sanitizeRedirectTarget(redirectTarget);
+    const targetUrl = safeRedirect
+      ? `${base}/auth/google?redirect=${encodeURIComponent(safeRedirect)}`
+      : `${base}/auth/google`;
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await Browser.open({
+          url: targetUrl,
+          presentationStyle: "popover",
+        });
+      } finally {
+        setIsGoogleLoading(false);
+      }
+      return;
+    }
+
+    window.location.href = targetUrl;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +89,7 @@ export function LoginFormView({
         "Email atau kata sandi tidak cocok.",
       )
     : null;
-  const activeError = validationError || serverError;
+  const activeError = validationError || serverError || oauthError || null;
 
   return (
     <div className="p-4 space-y-5 pb-12 bg-[#F7F9FC] min-h-[92vh] flex flex-col justify-between">
@@ -74,7 +104,7 @@ export function LoginFormView({
           </Link>
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2E9D70]">
             <ShieldCheck className="w-3.5 h-3.5" />
-            AyoTrip Account
+            {BRAND_NAME} Account
           </span>
         </div>
 
@@ -83,7 +113,7 @@ export function LoginFormView({
             <Sparkles className="w-7 h-7 text-[#F4A340]" />
           </div>
           <h1 className="text-2xl font-black text-[#172B3A] tracking-tight">
-            Masuk ke AyoTrip
+            Masuk ke {BRAND_NAME}
           </h1>
           <p className="text-xs text-[#7B8794] max-w-xs mx-auto leading-relaxed">
             Masuk untuk memesan kursi perjalanan, melakukan pembayaran, melacak
@@ -166,7 +196,7 @@ export function LoginFormView({
 
               <Button
                 type="submit"
-                disabled={signInMutation.isPending}
+                disabled={signInMutation.isPending || isGoogleLoading}
                 className="w-full bg-[#123B5D] hover:bg-[#0e2f4a] text-white font-bold text-xs h-12 rounded-xl shadow-md gap-2"
               >
                 {signInMutation.isPending ? (
@@ -179,13 +209,53 @@ export function LoginFormView({
                 )}
               </Button>
             </form>
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-[#E7ECF0]" />
+              <span className="mx-3 text-[11px] font-semibold uppercase tracking-wider text-[#7B8794]">
+                atau
+              </span>
+              <div className="flex-grow border-t border-[#E7ECF0]" />
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              disabled={signInMutation.isPending || isGoogleLoading}
+              onClick={handleGoogleSignIn}
+              className="w-full h-11 rounded-xl border-[#E7ECF0] bg-white hover:bg-[#F7F9FC] text-[#172B3A] font-bold text-xs gap-2.5 shadow-xs"
+            >
+              {isGoogleLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#123B5D]" />
+              ) : (
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                  />
+                </svg>
+              )}
+              <span>Masuk dengan Google</span>
+            </Button>
           </CardContent>
         </Card>
       </div>
 
       <div className="text-center space-y-2 pt-4">
         <p className="text-xs text-[#7B8794]">
-          Belum memiliki akun AyoTrip?{" "}
+          Belum memiliki akun {BRAND_NAME}?{" "}
           <Link
             to="/register"
             className="text-[#123B5D] font-bold hover:underline"

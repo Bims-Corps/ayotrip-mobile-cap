@@ -1,4 +1,8 @@
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import { API_ENDPOINT } from "@/utils/config";
+
+const SAFE_EXTERNAL_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 
 export function formatUrlServer(path?: string | null): string {
   if (!path) return "";
@@ -36,6 +40,45 @@ export function parseCoordinate(
   return { lat, lng };
 }
 
+export function sanitizeExternalUrl(rawUrl?: string | null): string | null {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (!SAFE_EXTERNAL_PROTOCOLS.has(parsed.protocol)) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export async function openExternalUrl(rawUrl?: string | null): Promise<void> {
+  const safeUrl = sanitizeExternalUrl(rawUrl);
+  if (!safeUrl || typeof window === "undefined") return;
+
+  if (safeUrl.startsWith("mailto:") || safeUrl.startsWith("tel:")) {
+    window.location.href = safeUrl;
+    return;
+  }
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await Browser.open({
+        url: safeUrl,
+        presentationStyle: "popover",
+      });
+      return;
+    } catch {
+      // Fallback to browser window
+    }
+  }
+
+  window.open(safeUrl, "_blank", "noopener,noreferrer");
+}
+
 export function openExternalMaps(
   coordinates?: string | null,
   fallbackQuery?: string,
@@ -46,7 +89,7 @@ export function openExternalMaps(
     : (fallbackQuery || "").trim();
   if (!query) return;
   const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+  void openExternalUrl(url);
 }
 
 export function stripHtml(html?: string | null): string {

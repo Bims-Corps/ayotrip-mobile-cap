@@ -4,9 +4,11 @@ import {
   getAccessToken,
   getRefreshToken,
   setAccessToken,
+  setRefreshToken,
   removeAllAuthTokens,
 } from "@/utils/token";
-import { isProtectedPath } from "@/utils/authGuard";
+import { isProtectedPath, sanitizeRedirectTarget } from "@/utils/authGuard";
+import { queryClient } from "@/lib/queryClient";
 import { toast } from "sonner";
 import type { SuccessApiResponse } from "@/features/core/interface/core.type";
 import type { RefreshTokenResponse } from "@/features/auth/interface/auth.type";
@@ -57,16 +59,19 @@ const processQueue = (error: unknown, token: string | null = null) => {
 
 const handleSessionExpired = () => {
   removeAllAuthTokens();
+  queryClient.clear();
   if (typeof window !== "undefined") {
     const pathname = window.location.pathname;
     if (isProtectedPath(pathname) && !pathname.includes("/login")) {
       toast.error("Sesi Berakhir", {
         description: "Sesi Anda telah berakhir. Silakan masuk kembali.",
       });
-      const redirectPath = encodeURIComponent(
+      const safeTarget = sanitizeRedirectTarget(
         pathname + window.location.search,
       );
-      window.location.href = `/login?redirect=${redirectPath}`;
+      window.location.href = safeTarget
+        ? `/login?redirect=${encodeURIComponent(safeTarget)}`
+        : "/login";
     }
   }
 };
@@ -96,7 +101,9 @@ api.interceptors.response.use(
     const requestUrl = originalRequest.url || "";
     const isAuthEndpoint =
       requestUrl.includes("/auth/login") ||
-      requestUrl.includes("/auth/refresh");
+      requestUrl.includes("/auth/refresh") ||
+      requestUrl.includes("/auth/google/exchange") ||
+      requestUrl.includes("/auth/logout");
 
     if (isAuthEndpoint || originalRequest._retry) {
       return Promise.reject(error);
@@ -160,14 +167,18 @@ api.interceptors.response.use(
     try {
       const response = await refreshApi.post<
         SuccessApiResponse<RefreshTokenResponse>
-      >("/auth/refresh", { refreshToken });
+      >("/auth/refresh", { refreshToken, rotate: true });
 
       const newAccessToken = response.data?.body?.data?.accessToken;
+      const newRefreshToken = response.data?.body?.data?.refreshToken;
       if (!newAccessToken) {
         throw new Error("Access token missing in refresh response");
       }
 
       setAccessToken(newAccessToken);
+      if (newRefreshToken) {
+        setRefreshToken(newRefreshToken);
+      }
       processQueue(null, newAccessToken);
 
       if (typeof originalRequest.headers.set === "function") {

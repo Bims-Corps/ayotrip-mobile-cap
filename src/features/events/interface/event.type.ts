@@ -54,7 +54,7 @@ export interface EventListResponse {
   name: string;
   dayDuration: number;
   seatCapacity: number;
-  summary: string;
+  summary?: string | null;
   description: string;
   isOnAir: boolean;
   isAllowAddon: boolean;
@@ -140,7 +140,7 @@ export interface EventDetailResponse {
   name: string;
   dayDuration: number;
   seatCapacity: number;
-  summary: string;
+  summary?: string | null;
   description: string;
   isOnAir: boolean;
   isAllowAddon: boolean;
@@ -160,8 +160,9 @@ export interface EventDetailResponse {
     id?: string;
     brandName: string;
     brandLegalName: string;
-    nibNumber?: string;
     logoUrl?: string;
+    isActive?: boolean;
+    isBanned?: boolean;
   };
   creator?: {
     id: string;

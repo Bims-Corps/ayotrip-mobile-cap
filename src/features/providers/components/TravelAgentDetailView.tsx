@@ -54,7 +54,9 @@ import {
   formatUrlServer,
   getInitials,
   openExternalMaps,
+  sanitizeExternalUrl,
 } from "@/utils/helper";
+import { BRAND_NAME } from "@/utils/config";
 
 export type TravelAgentDetailTab = "events" | "departures" | "gallery";
 
@@ -100,27 +102,31 @@ interface NormalizedSocialLink {
 function normalizeSocialUrl(platformKey: string, rawVal: string): string {
   const val = rawVal.trim();
   if (!val) return "";
-  if (val.startsWith("http://") || val.startsWith("https://")) return val;
+  if (val.startsWith("http://") || val.startsWith("https://")) {
+    return sanitizeExternalUrl(val) || "";
+  }
 
   const key = platformKey.toLowerCase();
   const cleanHandle = val.replace(/^@/, "");
+  let candidate = "";
   if (key.includes("instagram") || key === "ig") {
-    return `https://instagram.com/${cleanHandle}`;
-  }
-  if (key.includes("tiktok")) {
-    return `https://tiktok.com/@${cleanHandle}`;
-  }
-  if (key.includes("facebook") || key === "fb") {
-    return `https://facebook.com/${cleanHandle}`;
-  }
-  if (key.includes("whatsapp") || key === "wa") {
+    candidate = `https://instagram.com/${cleanHandle}`;
+  } else if (key.includes("tiktok")) {
+    candidate = `https://tiktok.com/@${cleanHandle}`;
+  } else if (key.includes("facebook") || key === "fb") {
+    candidate = `https://facebook.com/${cleanHandle}`;
+  } else if (key.includes("whatsapp") || key === "wa") {
     const digits = val.replace(/\D/g, "");
-    return `https://wa.me/${digits.startsWith("0") ? `62${digits.slice(1)}` : digits}`;
+    candidate = `https://wa.me/${digits.startsWith("0") ? `62${digits.slice(1)}` : digits}`;
+  } else if (key.includes("email") || val.includes("@")) {
+    candidate = val.startsWith("mailto:") ? val : `mailto:${val}`;
+  } else if (!/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(val)) {
+    candidate = `https://${val}`;
+  } else {
+    candidate = val;
   }
-  if (key.includes("email") || val.includes("@")) {
-    return val.startsWith("mailto:") ? val : `mailto:${val}`;
-  }
-  return `https://${val}`;
+
+  return sanitizeExternalUrl(candidate) || "";
 }
 
 function extractSocialLinks(
@@ -446,7 +452,7 @@ export function TravelAgentDetailView({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: provider?.brandName || "Mitra Travel AyoTrip",
+          title: provider?.brandName || `Mitra Travel ${BRAND_NAME}`,
           url: shareUrl,
         });
         return;

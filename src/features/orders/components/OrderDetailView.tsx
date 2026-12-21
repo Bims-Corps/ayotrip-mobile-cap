@@ -4,15 +4,20 @@ import {
   ArrowLeft,
   Ban,
   CalendarDays,
+  Mail,
   Package,
+  Phone,
   QrCode,
   Receipt,
   RefreshCw,
+  User,
 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatUrlServer, getInitials } from "@/utils/helper";
 import {
   useOrderDetail,
   useTransactionDetail,
@@ -177,6 +182,50 @@ export function OrderDetailView({
         order={order}
         transactionLogs={transactionLogs}
       />
+
+      {/* Buyer Info */}
+      {order.account && (
+        <Card className="bg-white border-[#E7ECF0] rounded-2xl shadow-sm">
+          <CardHeader className="pb-2 px-4 pt-4">
+            <CardTitle className="text-xs font-extrabold uppercase tracking-wider text-[#123B5D] flex items-center gap-1.5">
+              <User className="w-4 h-4 text-[#2878A5]" />
+              Informasi Pemesan
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-4 text-xs flex items-center gap-3">
+            <Avatar className="h-10 w-10 border border-[#E7ECF0] shrink-0">
+              {order.account.profile?.avatarUrl && (
+                <AvatarImage
+                  src={formatUrlServer(order.account.profile.avatarUrl)}
+                  alt={
+                    order.account.profile?.displayName || order.account.username
+                  }
+                />
+              )}
+              <AvatarFallback className="bg-[#EBF3F8] text-[#123B5D] font-bold text-xs">
+                {getInitials(
+                  order.account.profile?.displayName || order.account.username,
+                )}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 space-y-0.5">
+              <p className="font-bold text-[#172B3A] truncate">
+                {order.account.profile?.displayName || order.account.username}
+              </p>
+              <p className="text-[11px] text-[#7B8794] flex items-center gap-1 truncate">
+                <Mail className="w-3 h-3 text-[#2878A5] shrink-0" />
+                <span className="truncate">{order.account.email}</span>
+              </p>
+              {order.account.phoneNumber && (
+                <p className="text-[11px] text-[#7B8794] flex items-center gap-1 truncate">
+                  <Phone className="w-3 h-3 text-[#2E9D70] shrink-0" />
+                  <span>{order.account.phoneNumber}</span>
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Order Items & Addons */}
       <Card className="bg-white border-[#E7ECF0] rounded-2xl shadow-sm">

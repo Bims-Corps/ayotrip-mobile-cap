@@ -1,4 +1,8 @@
-import type { LoginResponse } from "@/features/auth/interface/auth.type";
+import type {
+  LoginResponse,
+  ProfileResponse,
+  StoredAuthUser,
+} from "@/features/auth/interface/auth.type";
 
 export interface JwtPayload {
   userId?: string;
@@ -85,20 +89,46 @@ export const setRefreshToken = (token: string): void => {
   }
 };
 
-export const saveAuthUser = (user: LoginResponse): void => {
+export const saveAuthUser = (user: LoginResponse | StoredAuthUser): void => {
   try {
-    localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(user));
+    const rawUser = user as Partial<LoginResponse> & StoredAuthUser;
+    const {
+      accessToken: _accessToken,
+      refreshToken: _refreshToken,
+      lastLoginIp: _lastLoginIp,
+      failedAttempts: _failedAttempts,
+      lockedUntil: _lockedUntil,
+      ...sanitizedUser
+    } = rawUser;
+
+    localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(sanitizedUser));
     window.dispatchEvent(new Event("ayotrip_user_updated"));
   } catch (e) {
     console.error("Failed to save auth user in localStorage:", e);
   }
 };
 
-export const getStoredAuthUser = (): LoginResponse | null => {
+export const saveAuthUserFromProfile = (profile: ProfileResponse): void => {
+  if (!profile?.account) return;
+  const {
+    lastLoginIp: _lastLoginIp,
+    failedAttempts: _failedAttempts,
+    lockedUntil: _lockedUntil,
+    ...safeAccount
+  } = profile.account;
+  const { account: _account, ...safeProfile } = profile;
+
+  saveAuthUser({
+    ...safeAccount,
+    profile: safeProfile,
+  });
+};
+
+export const getStoredAuthUser = (): StoredAuthUser | null => {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.AUTH_USER);
     if (!raw) return null;
-    return JSON.parse(raw) as LoginResponse;
+    return JSON.parse(raw) as StoredAuthUser;
   } catch {
     return null;
   }

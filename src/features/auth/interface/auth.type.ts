@@ -81,12 +81,26 @@ export interface ProfileResponse {
   };
 }
 
+export type StoredAuthUser = Omit<
+  LoginResponse,
+  "accessToken" | "refreshToken" | "lastLoginIp" | "failedAttempts" | "lockedUntil"
+>;
+
 export interface RefreshTokenPayload {
   refreshToken: string;
+  rotate?: boolean;
 }
 
 export interface RefreshTokenResponse {
   accessToken: string;
+  refreshToken?: string;
+}
+
+export interface GoogleExchangeResponse {
+  accessToken: string;
+  refreshToken: string;
+  role?: string | null;
+  redirect?: string | null;
 }
 
 export interface CheckTokenResponse {

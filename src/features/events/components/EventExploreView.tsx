@@ -35,6 +35,8 @@ import {
   isVideoGalleryItem,
 } from "@/features/events/components/event.utils";
 import { wishlistService } from "@/services/wishlistService";
+import { BRAND_NAME } from "@/utils/config";
+import { stripHtml } from "@/utils/helper";
 
 type SortOption =
   | "newest"
@@ -131,7 +133,7 @@ export function EventExploreView() {
       navigator
         .share({
           title: item.name,
-          text: `Ikuti event ${item.name} bersama ${item.provider.brandName} di AyoTrip!`,
+          text: `Ikuti event ${item.name} bersama ${item.provider.brandName} di ${BRAND_NAME}!`,
           url,
         })
         .catch(() => {});
@@ -502,7 +504,7 @@ export function EventExploreView() {
                         {event.name}
                       </h3>
                       <p className="text-xs text-[#7B8794] line-clamp-2 leading-relaxed">
-                        {event.summary}
+                        {event.summary?.trim() || stripHtml(event.description)}
                       </p>
                     </div>
 

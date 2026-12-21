@@ -22,8 +22,11 @@ import { Route as DestinationsDestinationIdRouteImport } from './routes/destinat
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
+import { Route as TransactionFailedRouteImport } from './routes/transaction.failed'
+import { Route as TransactionSuccessRouteImport } from './routes/transaction.success'
 import { Route as TravelAgentsIndexRouteImport } from './routes/travel-agents.index'
 import { Route as TravelAgentsProviderIdRouteImport } from './routes/travel-agents.$providerId'
+import { Route as AuthGoogleCallbackRouteImport } from './routes/auth.google.callback'
 import { Route as OrdersOrderIdTicketRouteImport } from './routes/orders.$orderId_.ticket'
 
 const IndexRoute = IndexRouteImport.update({
@@ -92,6 +95,16 @@ const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
   path: '/orders/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TransactionFailedRoute = TransactionFailedRouteImport.update({
+  id: '/transaction/failed',
+  path: '/transaction/failed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransactionSuccessRoute = TransactionSuccessRouteImport.update({
+  id: '/transaction/success',
+  path: '/transaction/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TravelAgentsIndexRoute = TravelAgentsIndexRouteImport.update({
   id: '/travel-agents/',
   path: '/travel-agents/',
@@ -100,6 +113,11 @@ const TravelAgentsIndexRoute = TravelAgentsIndexRouteImport.update({
 const TravelAgentsProviderIdRoute = TravelAgentsProviderIdRouteImport.update({
   id: '/travel-agents/$providerId',
   path: '/travel-agents/$providerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthGoogleCallbackRoute = AuthGoogleCallbackRouteImport.update({
+  id: '/auth/google/callback',
+  path: '/auth/google/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersOrderIdTicketRoute = OrdersOrderIdTicketRouteImport.update({
@@ -120,10 +138,13 @@ export interface FileRoutesByFullPath {
   '/destinations/$destinationId': typeof DestinationsDestinationIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/transaction/failed': typeof TransactionFailedRoute
+  '/transaction/success': typeof TransactionSuccessRoute
   '/travel-agents/$providerId': typeof TravelAgentsProviderIdRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/events/': typeof EventsIndexRoute
   '/travel-agents/': typeof TravelAgentsIndexRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesByTo {
@@ -138,10 +159,13 @@ export interface FileRoutesByTo {
   '/destinations/$destinationId': typeof DestinationsDestinationIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/transaction/failed': typeof TransactionFailedRoute
+  '/transaction/success': typeof TransactionSuccessRoute
   '/travel-agents/$providerId': typeof TravelAgentsProviderIdRoute
   '/destinations': typeof DestinationsIndexRoute
   '/events': typeof EventsIndexRoute
   '/travel-agents': typeof TravelAgentsIndexRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/orders/$orderId/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRoutesById {
@@ -157,10 +181,13 @@ export interface FileRoutesById {
   '/destinations/$destinationId': typeof DestinationsDestinationIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/transaction/failed': typeof TransactionFailedRoute
+  '/transaction/success': typeof TransactionSuccessRoute
   '/travel-agents/$providerId': typeof TravelAgentsProviderIdRoute
   '/destinations/': typeof DestinationsIndexRoute
   '/events/': typeof EventsIndexRoute
   '/travel-agents/': typeof TravelAgentsIndexRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/orders/$orderId_/ticket': typeof OrdersOrderIdTicketRoute
 }
 export interface FileRouteTypes {
@@ -177,10 +204,13 @@ export interface FileRouteTypes {
     | '/destinations/$destinationId'
     | '/events/$eventId'
     | '/orders/$orderId'
+    | '/transaction/failed'
+    | '/transaction/success'
     | '/travel-agents/$providerId'
     | '/destinations/'
     | '/events/'
     | '/travel-agents/'
+    | '/auth/google/callback'
     | '/orders/$orderId/ticket'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -195,10 +225,13 @@ export interface FileRouteTypes {
     | '/destinations/$destinationId'
     | '/events/$eventId'
     | '/orders/$orderId'
+    | '/transaction/failed'
+    | '/transaction/success'
     | '/travel-agents/$providerId'
     | '/destinations'
     | '/events'
     | '/travel-agents'
+    | '/auth/google/callback'
     | '/orders/$orderId/ticket'
   id:
     | '__root__'
@@ -213,10 +246,13 @@ export interface FileRouteTypes {
     | '/destinations/$destinationId'
     | '/events/$eventId'
     | '/orders/$orderId'
+    | '/transaction/failed'
+    | '/transaction/success'
     | '/travel-agents/$providerId'
     | '/destinations/'
     | '/events/'
     | '/travel-agents/'
+    | '/auth/google/callback'
     | '/orders/$orderId_/ticket'
   fileRoutesById: FileRoutesById
 }
@@ -232,10 +268,13 @@ export interface RootRouteChildren {
   DestinationsDestinationIdRoute: typeof DestinationsDestinationIdRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
+  TransactionFailedRoute: typeof TransactionFailedRoute
+  TransactionSuccessRoute: typeof TransactionSuccessRoute
   TravelAgentsProviderIdRoute: typeof TravelAgentsProviderIdRoute
   DestinationsIndexRoute: typeof DestinationsIndexRoute
   EventsIndexRoute: typeof EventsIndexRoute
   TravelAgentsIndexRoute: typeof TravelAgentsIndexRoute
+  AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
   OrdersOrderIdTicketRoute: typeof OrdersOrderIdTicketRoute
 }
 
@@ -332,6 +371,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/transaction/failed': {
+      id: '/transaction/failed'
+      path: '/transaction/failed'
+      fullPath: '/transaction/failed'
+      preLoaderRoute: typeof TransactionFailedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transaction/success': {
+      id: '/transaction/success'
+      path: '/transaction/success'
+      fullPath: '/transaction/success'
+      preLoaderRoute: typeof TransactionSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/travel-agents/': {
       id: '/travel-agents/'
       path: '/travel-agents'
@@ -344,6 +397,13 @@ declare module '@tanstack/react-router' {
       path: '/travel-agents/$providerId'
       fullPath: '/travel-agents/$providerId'
       preLoaderRoute: typeof TravelAgentsProviderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/google/callback': {
+      id: '/auth/google/callback'
+      path: '/auth/google/callback'
+      fullPath: '/auth/google/callback'
+      preLoaderRoute: typeof AuthGoogleCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/$orderId_/ticket': {
@@ -368,10 +428,13 @@ const rootRouteChildren: RootRouteChildren = {
   DestinationsDestinationIdRoute: DestinationsDestinationIdRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,
+  TransactionFailedRoute: TransactionFailedRoute,
+  TransactionSuccessRoute: TransactionSuccessRoute,
   TravelAgentsProviderIdRoute: TravelAgentsProviderIdRoute,
   DestinationsIndexRoute: DestinationsIndexRoute,
   EventsIndexRoute: EventsIndexRoute,
   TravelAgentsIndexRoute: TravelAgentsIndexRoute,
+  AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,
   OrdersOrderIdTicketRoute: OrdersOrderIdTicketRoute,
 }
 export const routeTree = rootRouteImport

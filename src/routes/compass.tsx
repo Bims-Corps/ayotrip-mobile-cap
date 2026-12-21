@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCompassHeading, useUnwrappedAngle } from "@/hooks/useCompassHeading";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import { BRAND_NAME } from "@/utils/config";
 import {
   calculateDistanceKm,
   calculateQiblaDirection,
@@ -118,7 +119,7 @@ function CompassPage() {
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#2E9D70] animate-pulse" />
             <span className="text-[10px] font-bold text-[#2878A5] uppercase tracking-wider">
-              AyoTrip Ibadah &amp; Navigasi
+              {BRAND_NAME} Ibadah &amp; Navigasi
             </span>
           </div>
           <h1 className="text-lg font-black text-[#172B3A] flex items-center gap-2">

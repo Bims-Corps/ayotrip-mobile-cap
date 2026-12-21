@@ -27,6 +27,8 @@ import {
   getInitials,
   openExternalMaps,
 } from "@/utils/helper";
+import { BRAND_NAME } from "@/utils/config";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 const FALLBACK_GALLERY =
   "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80";
@@ -71,7 +73,7 @@ export function DestinationDetailView({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: destination?.displayName || "Destinasi AyoTrip",
+          title: destination?.displayName || `Destinasi ${BRAND_NAME}`,
           url: shareUrl,
         });
         return;
@@ -150,7 +152,7 @@ export function DestinationDetailView({
     destination.province?.altName || destination.province?.name;
   const regionLabel = [regencyName, provinceName].filter(Boolean).join(", ");
   const creatorName =
-    destination.creator?.profile?.displayName || "Tim Kurasi AyoTrip";
+    destination.creator?.profile?.displayName || `Tim Kurasi ${BRAND_NAME}`;
   const creatorAvatar = formatUrlServer(
     destination.creator?.profile?.avatarUrl,
   );
@@ -323,8 +325,8 @@ export function DestinationDetailView({
               Mengenal Destinasi
             </h2>
             <div
-              className="p-4 rounded-2xl bg-white border border-[#E7ECF0] text-[#172B3A] leading-relaxed text-xs overflow-hidden shadow-xs space-y-2 [&_h1]:text-base [&_h1]:font-extrabold [&_h1]:text-[#172B3A] [&_h2]:text-sm [&_h2]:font-bold [&_h2]:text-[#123B5D] [&_p]:text-[#172B3A] [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:text-[#172B3A] [&_img]:rounded-xl [&_img]:my-2"
-              dangerouslySetInnerHTML={{ __html: destination.content }}
+              className="p-4 rounded-2xl bg-white border border-[#E7ECF0] text-[#172B3A] leading-relaxed text-xs overflow-hidden shadow-xs space-y-2 [&_h1]:text-base [&_h1]:font-extrabold [&_h1]:text-[#172B3A] [&_h2]:text-sm [&_h2]:font-bold [&_h2]:text-[#123B5D] [&_p]:text-[#172B3A] [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:text-[#172B3A] [&_a]:text-[#2878A5] [&_a]:underline [&_img]:rounded-xl [&_img]:my-2"
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(destination.content) }}
             />
           </div>
         )}

@@ -7,7 +7,7 @@ import {
   getEventCoverImage,
   TRIP_TYPE_LABELS,
 } from "@/features/events/components/event.utils";
-import { formatRupiah, formatUrlServer } from "@/utils/helper";
+import { formatRupiah, formatUrlServer, stripHtml } from "@/utils/helper";
 
 interface EventDetailCardProps {
   item: EventListResponse;
@@ -22,6 +22,7 @@ export function EventDetailCard({ item }: EventDetailCardProps) {
     item.destination?.displayName ||
     item.eventRegency?.name ||
     "Indonesia";
+  const resolvedSummary = item.summary?.trim() || stripHtml(item.description);
 
   return (
     <Link
@@ -64,9 +65,9 @@ export function EventDetailCard({ item }: EventDetailCardProps) {
               {item.name}
             </h3>
 
-            {item.summary && (
+            {resolvedSummary && (
               <p className="text-[11px] text-[#7B8794] line-clamp-1 leading-snug">
-                {item.summary}
+                {resolvedSummary}
               </p>
             )}
           </div>
