@@ -56,6 +56,45 @@ export function formatDateRange(
   return s === e ? s : `${s} - ${e}`;
 }
 
+export function formatPaymentMethodLabel(method?: string | null): string {
+  if (!method || !method.trim()) return "Pembayaran Online";
+  if (method.toLowerCase().includes("midtrans")) {
+    return "Pembayaran Online";
+  }
+  return method.replace(/_/g, " ");
+}
+
+export function findActivePendingTransaction<
+  T extends {
+    status: string;
+    isActive?: boolean;
+    paymentExpireAt?: string | null;
+    expiredAt?: string | null;
+  },
+>(transactions?: T[] | null): T | undefined {
+  if (!Array.isArray(transactions) || transactions.length === 0) {
+    return undefined;
+  }
+  const now = Date.now();
+  return transactions.find((tx) => {
+    const normalized = (tx.status || "").toUpperCase();
+    if (normalized !== "PENDING" && normalized !== "INITIATED") {
+      return false;
+    }
+    if (tx.isActive === false) {
+      return false;
+    }
+    const expiryRaw = tx.paymentExpireAt || tx.expiredAt;
+    if (expiryRaw) {
+      const expiryMs = Date.parse(expiryRaw);
+      if (!Number.isNaN(expiryMs) && expiryMs <= now) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
 interface OrderStatusBadgeProps {
   status: string;
   className?: string;

@@ -129,7 +129,7 @@ export function useOrderCheckout(defaultOrderId?: string) {
       return orderApi.checkout(targetOrderId);
     },
     onMutate: () => {
-      toast.loading("Menyiapkan tautan pembayaran Midtrans...", {
+      toast.loading("Menyiapkan tautan pembayaran...", {
         id: TOAST_ID,
       });
     },
@@ -138,7 +138,7 @@ export function useOrderCheckout(defaultOrderId?: string) {
         id: TOAST_ID,
         description: extractApiErrorMessage(
           error,
-          "Tidak dapat menghubungi gerbang pembayaran.",
+          "Tidak dapat memproses pembayaran saat ini.",
         ),
       });
     },
@@ -152,7 +152,7 @@ export function useOrderCheckout(defaultOrderId?: string) {
       queryClient.invalidateQueries({ queryKey: orderKeys.lists() });
       toast.success("Link Pembayaran Siap", {
         id: TOAST_ID,
-        description: "Silakan selesaikan pembayaran melalui Midtrans.",
+        description: "Silakan selesaikan pembayaran pada halaman pembayaran.",
       });
     },
   });
@@ -212,7 +212,7 @@ export function useTransactionResync(orderId?: string, silent = false) {
       orderApi.resyncTransaction(transactionId),
     onMutate: () => {
       if (!silent) {
-        toast.loading("Mengecek status pembayaran ke Midtrans...", {
+        toast.loading("Mengecek status pembayaran...", {
           id: TOAST_ID,
         });
       }
@@ -260,6 +260,45 @@ export function useTransactionResync(orderId?: string, silent = false) {
           );
         }
       }
+    },
+  });
+}
+
+export function useTransactionCancel(orderId?: string) {
+  const queryClient = useQueryClient();
+  const TOAST_ID = "cancel-tx-toast";
+
+  return useMutation({
+    mutationFn: (variables: { transactionId: string; reason?: string }) =>
+      orderApi.cancelTransaction(variables.transactionId, variables.reason),
+    onMutate: () => {
+      toast.loading("Membatalkan metode pembayaran...", { id: TOAST_ID });
+    },
+    onError: (error: unknown) => {
+      toast.error("Gagal Membatalkan Metode Pembayaran", {
+        id: TOAST_ID,
+        description: extractApiErrorMessage(
+          error,
+          "Transaksi pembayaran tidak dapat dibatalkan.",
+        ),
+      });
+    },
+    onSuccess: (res, variables) => {
+      const targetOrderId = orderId || res?.data?.orderId;
+      if (targetOrderId) {
+        queryClient.invalidateQueries({
+          queryKey: orderKeys.detail(targetOrderId),
+        });
+      }
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.transactionDetail(variables.transactionId),
+      });
+      queryClient.invalidateQueries({ queryKey: orderKeys.lists() });
+      toast.success("Metode Pembayaran Dibatalkan", {
+        id: TOAST_ID,
+        description:
+          "Silakan pilih metode pembayaran baru melalui tombol Bayar Sekarang.",
+      });
     },
   });
 }

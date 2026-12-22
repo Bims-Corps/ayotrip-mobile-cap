@@ -23,6 +23,7 @@ import {
 import {
   OrderStatusBadge,
   formatDateTime,
+  formatPaymentMethodLabel,
   formatRupiah,
 } from "@/features/orders/components/OrderStatusBadge";
 
@@ -209,8 +210,8 @@ export function TransactionCallbackView({
               {transaction?.paymentMethod && (
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#7B8794]">Metode Bayar</span>
-                  <span className="font-bold text-[#172B3A] uppercase">
-                    {transaction.paymentMethod}
+                  <span className="font-bold text-[#172B3A]">
+                    {formatPaymentMethodLabel(transaction.paymentMethod)}
                   </span>
                 </div>
               )}

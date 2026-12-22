@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatUrlServer, getInitials } from "@/utils/helper";
 import {
   useOrderDetail,
+  useTransactionCancel,
   useTransactionDetail,
   useTransactionResync,
 } from "@/features/orders/hooks/order.hook";
@@ -27,6 +28,7 @@ import {
   OrderStatusBadge,
   formatDateRange,
   formatDateTime,
+  formatPaymentMethodLabel,
   formatRupiah,
 } from "@/features/orders/components/OrderStatusBadge";
 import { OrderTrackingTimeline } from "@/features/orders/components/OrderTrackingTimeline";
@@ -44,6 +46,7 @@ export function OrderDetailView({
 }: OrderDetailViewProps) {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [resyncingTxId, setResyncingTxId] = useState<string | null>(null);
+  const [cancellingTxId, setCancellingTxId] = useState<string | null>(null);
 
   const {
     data: orderResponse,
@@ -69,6 +72,7 @@ export function OrderDetailView({
   );
 
   const resyncMutation = useTransactionResync(orderId);
+  const cancelTxMutation = useTransactionCancel(orderId);
 
   const handleResyncTx = async (txId: string) => {
     setResyncingTxId(txId);
@@ -76,6 +80,15 @@ export function OrderDetailView({
       await resyncMutation.mutateAsync(txId);
     } finally {
       setResyncingTxId(null);
+    }
+  };
+
+  const handleCancelTx = async (txId: string) => {
+    setCancellingTxId(txId);
+    try {
+      await cancelTxMutation.mutateAsync({ transactionId: txId });
+    } finally {
+      setCancellingTxId(null);
     }
   };
 
@@ -172,7 +185,7 @@ export function OrderDetailView({
         </Link>
       )}
 
-      {/* Midtrans Checkout Card when PENDING */}
+      {/* Online Payment Checkout Card when PENDING */}
       {isPending && (
         <CheckoutPaymentCard order={order} autoCheckout={autoCheckout} />
       )}
@@ -349,41 +362,64 @@ export function OrderDetailView({
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-4 divide-y divide-[#E7ECF0] text-xs">
-            {order.transactions.map((trx) => (
-              <div key={trx.id} className="py-3 first:pt-1 last:pb-0 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#172B3A]">
-                    {trx.paymentMethod || "Midtrans Snap"}
-                  </span>
-                  <OrderStatusBadge status={trx.status} />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-[#7B8794]">
-                  <span>Nominal: {formatRupiah(trx.amount)}</span>
-                  <span>{formatDateTime(trx.initiatedAt)}</span>
-                </div>
-                {trx.status !== "REFUNDED" && (
-                  <div className="pt-1 flex justify-end">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={resyncMutation.isPending}
-                      onClick={() => handleResyncTx(trx.id)}
-                      className="h-7 px-2.5 text-[10px] rounded-lg border-[#E7ECF0] text-[#123B5D]"
-                    >
-                      <RefreshCw
-                        className={`w-3 h-3 mr-1 ${
-                          resyncMutation.isPending && resyncingTxId === trx.id
-                            ? "animate-spin"
-                            : ""
-                        }`}
-                      />
-                      Re-sync Status
-                    </Button>
+            {order.transactions.map((trx) => {
+              const isTxPending =
+                trx.status === "PENDING" || trx.status === "INITIATED";
+
+              return (
+                <div
+                  key={trx.id}
+                  className="py-3 first:pt-1 last:pb-0 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[#172B3A]">
+                      {formatPaymentMethodLabel(trx.paymentMethod)}
+                    </span>
+                    <OrderStatusBadge status={trx.status} />
                   </div>
-                )}
-              </div>
-            ))}
+                  <div className="flex items-center justify-between text-[11px] text-[#7B8794]">
+                    <span>Nominal: {formatRupiah(trx.amount)}</span>
+                    <span>{formatDateTime(trx.initiatedAt)}</span>
+                  </div>
+                  <div className="pt-1 flex flex-wrap items-center justify-end gap-1.5">
+                    {isTxPending && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={cancelTxMutation.isPending}
+                        onClick={() => handleCancelTx(trx.id)}
+                        className="h-7 px-2.5 text-[10px] rounded-lg border-rose-200 text-[#D9534F] hover:bg-rose-50"
+                      >
+                        <Ban className="w-3 h-3 mr-1" />
+                        {cancelTxMutation.isPending && cancellingTxId === trx.id
+                          ? "Membatalkan..."
+                          : "Batalkan Metode Bayar"}
+                      </Button>
+                    )}
+                    {trx.status !== "REFUNDED" && trx.status !== "CANCELLED" && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={resyncMutation.isPending}
+                        onClick={() => handleResyncTx(trx.id)}
+                        className="h-7 px-2.5 text-[10px] rounded-lg border-[#E7ECF0] text-[#123B5D]"
+                      >
+                        <RefreshCw
+                          className={`w-3 h-3 mr-1 ${
+                            resyncMutation.isPending && resyncingTxId === trx.id
+                              ? "animate-spin"
+                              : ""
+                          }`}
+                        />
+                        Re-sync Status
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       )}

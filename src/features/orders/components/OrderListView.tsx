@@ -72,7 +72,7 @@ export function OrderListView() {
             Pesanan & E-Ticket Saya
           </h1>
           <p className="text-xs text-[#7B8794]">
-            Lacak pembayaran Midtrans, status order, dan buka E-Ticket Anda.
+            Lacak pembayaran, status order, dan buka E-Ticket Anda.
           </p>
         </div>
 

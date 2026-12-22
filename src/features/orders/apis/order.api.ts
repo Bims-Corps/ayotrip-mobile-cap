@@ -91,6 +91,16 @@ export const orderApi = {
     >(`/order/transaction/${transactionId}/resync`);
     return data.body;
   },
+
+  cancelTransaction: async (transactionId: string, reason?: string) => {
+    const { data } = await api.patch<
+      SuccessApiResponse<TransactionDetailResponse>
+    >(
+      `/order/transaction/${transactionId}/cancel`,
+      reason ? { reason } : {},
+    );
+    return data.body;
+  },
 };
 
 export default orderApi;

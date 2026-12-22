@@ -14,7 +14,10 @@ import type {
   OrderDetailResponse,
   TransactionLogResponse,
 } from "@/features/orders/interface/order.type";
-import { formatDateTime } from "@/features/orders/components/OrderStatusBadge";
+import {
+  formatDateTime,
+  formatPaymentMethodLabel,
+} from "@/features/orders/components/OrderStatusBadge";
 import { cn } from "@/lib/utils";
 
 interface OrderTrackingTimelineProps {
@@ -49,7 +52,7 @@ export function OrderTrackingTimeline({
       key: "checkout",
       title: "Inisiasi Pembayaran",
       subtitle: hasTransaction
-        ? `Transaksi dibuat (${order.transactions[0]?.paymentMethod || "Midtrans"})`
+        ? `Transaksi dibuat (${formatPaymentMethodLabel(order.transactions[0]?.paymentMethod)})`
         : "Menunggu tombol Bayar ditekan",
       done: hasTransaction || isPaid || isRefunded,
       active: hasTransaction && order.status === "PENDING",

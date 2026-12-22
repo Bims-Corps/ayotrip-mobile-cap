@@ -3,6 +3,7 @@ import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
 import { App } from "@capacitor/app";
 import {
+  Ban,
   Copy,
   CreditCard,
   ExternalLink,
@@ -15,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   useOrderCheckout,
+  useTransactionCancel,
   useTransactionDetail,
   useTransactionResync,
 } from "@/features/orders/hooks/order.hook";
@@ -25,6 +27,7 @@ import type {
 import {
   OrderStatusBadge,
   PaymentCountdown,
+  findActivePendingTransaction,
   formatRupiah,
 } from "@/features/orders/components/OrderStatusBadge";
 import { openExternalUrl } from "@/utils/helper";
@@ -34,7 +37,7 @@ interface CheckoutPaymentCardProps {
   autoCheckout?: boolean;
 }
 
-async function openMidtransGatewayUrl(url: string) {
+async function openPaymentUrl(url: string) {
   await openExternalUrl(url);
 }
 
@@ -43,21 +46,14 @@ export function CheckoutPaymentCard({
   autoCheckout = false,
 }: CheckoutPaymentCardProps) {
   const checkoutMutation = useOrderCheckout(order.id);
+  const cancelTxMutation = useTransactionCancel(order.id);
   const manualResyncMutation = useTransactionResync(order.id, false);
   const silentResyncMutation = useTransactionResync(order.id, true);
 
   const autoTriggeredRef = useRef(false);
 
   const activePendingTx: OrderTransactionResponse | undefined =
-    order.transactions?.find(
-      (tx) =>
-        tx.isActive &&
-        (tx.status === "PENDING" || tx.status === "INITIATED") &&
-        new Date(tx.paymentExpireAt).getTime() > Date.now(),
-    ) ||
-    order.transactions?.find(
-      (tx) => tx.status === "PENDING" || tx.status === "INITIATED",
-    );
+    findActivePendingTransaction(order.transactions);
 
   // Poll transaction detail every 5s while PENDING
   useTransactionDetail(activePendingTx?.id, {
@@ -120,15 +116,20 @@ export function CheckoutPaymentCard({
   }, [activePendingTx?.id, order.status, handleSilentResync]);
 
   const handleStartCheckout = useCallback(async () => {
+    if (activePendingTx?.gatewayRedirectUrl) {
+      await openPaymentUrl(activePendingTx.gatewayRedirectUrl);
+      return;
+    }
+
     try {
       const res = await checkoutMutation.mutateAsync(order.id);
       if (res?.data?.gatewayRedirectUrl) {
-        await openMidtransGatewayUrl(res.data.gatewayRedirectUrl);
+        await openPaymentUrl(res.data.gatewayRedirectUrl);
       }
     } catch {
       // Handled by hook
     }
-  }, [checkoutMutation, order.id]);
+  }, [activePendingTx?.gatewayRedirectUrl, checkoutMutation, order.id]);
 
   // Auto-checkout once when redirected directly from CreateOrderSheet
   useEffect(() => {
@@ -222,13 +223,11 @@ export function CheckoutPaymentCard({
           <div className="flex flex-col gap-2">
             <Button
               type="button"
-              onClick={() =>
-                openMidtransGatewayUrl(activePendingTx.gatewayRedirectUrl)
-              }
+              onClick={() => openPaymentUrl(activePendingTx.gatewayRedirectUrl)}
               className="w-full h-11 rounded-xl bg-[#123B5D] hover:bg-[#0e2f4a] text-white font-bold text-xs shadow-sm gap-1.5"
             >
               <ExternalLink className="w-4 h-4" />
-              Lanjutkan Pembayaran Midtrans
+              Lanjutkan Pembayaran
             </Button>
 
             <div className="grid grid-cols-2 gap-2">
@@ -252,16 +251,20 @@ export function CheckoutPaymentCard({
               <Button
                 type="button"
                 variant="outline"
-                disabled={checkoutMutation.isPending}
-                onClick={handleStartCheckout}
-                className="h-9 rounded-xl text-[11px] font-bold border-[#E7ECF0] bg-white text-[#7B8794]"
+                disabled={cancelTxMutation.isPending}
+                onClick={() =>
+                  cancelTxMutation.mutate({
+                    transactionId: activePendingTx.id,
+                  })
+                }
+                className="h-9 rounded-xl text-[11px] font-bold border-rose-200 bg-white text-[#D9534F] hover:bg-rose-50"
               >
-                {checkoutMutation.isPending ? (
+                {cancelTxMutation.isPending ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
                 ) : (
-                  <CreditCard className="w-3.5 h-3.5 mr-1" />
+                  <Ban className="w-3.5 h-3.5 mr-1" />
                 )}
-                Buat Link Baru
+                Batalkan Metode Bayar
               </Button>
             </div>
           </div>
@@ -275,12 +278,12 @@ export function CheckoutPaymentCard({
             {checkoutMutation.isPending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Membuka Midtrans Snap...
+                Membuka halaman pembayaran...
               </>
             ) : (
               <>
                 <CreditCard className="w-4 h-4" />
-                Bayar Sekarang via Midtrans
+                Bayar Sekarang
               </>
             )}
           </Button>
@@ -288,7 +291,7 @@ export function CheckoutPaymentCard({
 
         <p className="text-[10px] text-[#7B8794] flex items-center gap-1 justify-center pt-0.5">
           <ShieldCheck className="w-3.5 h-3.5 text-[#2E9D70]" />
-          Transaksi aman & terverifikasi otomatis oleh Midtrans
+          Transaksi aman &amp; terverifikasi otomatis
         </p>
       </CardContent>
     </Card>
