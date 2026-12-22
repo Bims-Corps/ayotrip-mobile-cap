@@ -13,7 +13,10 @@
     "cap:add:ios": "cap add ios",
     "cap:android": "cap open android",
     "cap:ios": "cap open ios",
-    "build:mobile": "npm run build && npx cap sync"
+    "build:mobile": "npm run build && npx cap sync",
+    "build:apk": "node scripts/build-apk.mjs all",
+    "build:apk:debug": "node scripts/build-apk.mjs debug",
+    "build:apk:release": "node scripts/build-apk.mjs release"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
