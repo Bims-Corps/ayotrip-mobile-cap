@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  Bookmark,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -28,9 +29,13 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useEventAttributes,
+  useEventCollections,
   useEventDepartures,
   useEventDetail,
+  useLikedEventIds,
+  useToggleEventLike,
 } from "@/features/events/hooks/event.hook";
+import { SaveToCollectionSheet } from "@/features/events/components/SaveToCollectionSheet";
 import type {
   EventDepartureListResponse,
   EventGalleryItem,
@@ -47,7 +52,6 @@ import { BRAND_NAME } from "@/utils/config";
 import { openExternalMaps, stripHtml } from "@/utils/helper";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import { hasValidAuthSession } from "@/utils/token";
-import { wishlistService } from "@/services/wishlistService";
 
 interface EventDetailViewProps {
   eventId: string;
@@ -55,14 +59,17 @@ interface EventDetailViewProps {
 
 export function EventDetailView({ eventId }: EventDetailViewProps) {
   const navigate = useNavigate();
+  const isLoggedIn = hasValidAuthSession();
 
-  const [isLiked, setIsLiked] = useState(() =>
-    wishlistService.isInWishlist(eventId),
-  );
   const [selectedDepartureId, setSelectedDepartureId] = useState<string | null>(
     null,
   );
   const [isOrderSheetOpen, setIsOrderSheetOpen] = useState(false);
+  const [isCollectionSheetOpen, setIsCollectionSheetOpen] = useState(false);
+  const [optimisticLike, setOptimisticLike] = useState<{
+    isLiked: boolean;
+    count: number;
+  } | null>(null);
   const galleryScrollRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -74,6 +81,13 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
     error: eventError,
     refetch: refetchEvent,
   } = useEventDetail(eventId);
+
+  const { data: likedIdsRes } = useLikedEventIds({ enabled: isLoggedIn });
+  const { data: collectionsRes } = useEventCollections(
+    { page: 1, limit: 50, eventId },
+    { enabled: isLoggedIn },
+  );
+  const toggleLikeMutation = useToggleEventLike();
 
   const { data: departuresRes, isLoading: isDeparturesLoading } =
     useEventDepartures(eventId);
@@ -113,13 +127,67 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
     );
   }, [departures, selectedDepartureId]);
 
-  const handleToggleLike = () => {
+  const likedIds = likedIdsRes?.data?.eventIds;
+  const serverIsLiked = isLoggedIn
+    ? Array.isArray(likedIds)
+      ? likedIds.includes(eventId)
+      : Boolean(event?.isLiked)
+    : false;
+  const isLiked = optimisticLike?.isLiked ?? serverIsLiked;
+  const likedCount = optimisticLike?.count ?? (event?.liked ?? 0);
+
+  const collections = collectionsRes?.data;
+  const isSaved = isLoggedIn
+    ? Array.isArray(collections)
+      ? collections.some(
+          (c) => c.containsEvent || c.eventIds?.includes(eventId),
+        )
+      : Boolean(event?.isSaved)
+    : false;
+
+  const handleToggleLike = async () => {
     if (!event) return;
-    const added = wishlistService.toggleWishlist(event.id);
-    setIsLiked(added);
-    toast.success(
-      added ? "Event disimpan ke Favorit!" : "Dihapus dari Favorit.",
-    );
+    if (!hasValidAuthSession()) {
+      toast.warning("Login Diperlukan", {
+        description: "Silakan masuk untuk menyukai event ini.",
+      });
+      navigate({
+        to: "/login",
+        search: { redirect: `/events/${eventId}` },
+      });
+      return;
+    }
+    if (toggleLikeMutation.isPending) return;
+
+    const nextLiked = !isLiked;
+    const nextCount = Math.max(0, likedCount + (nextLiked ? 1 : -1));
+    setOptimisticLike({ isLiked: nextLiked, count: nextCount });
+    try {
+      const res = await toggleLikeMutation.mutateAsync({
+        eventId: event.id,
+        action: nextLiked ? "like" : "unlike",
+      });
+      setOptimisticLike({
+        isLiked: res.data.isLiked,
+        count: res.data.liked,
+      });
+    } catch {
+      setOptimisticLike(null);
+    }
+  };
+
+  const handleOpenSaveSheet = () => {
+    if (!hasValidAuthSession()) {
+      toast.warning("Login Diperlukan", {
+        description: "Silakan masuk untuk menyimpan event ke koleksi.",
+      });
+      navigate({
+        to: "/login",
+        search: { redirect: `/events/${eventId}` },
+      });
+      return;
+    }
+    setIsCollectionSheetOpen(true);
   };
 
   const handleShare = () => {
@@ -329,15 +397,29 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
             </button>
             <button
               type="button"
-              onClick={handleToggleLike}
+              onClick={handleOpenSaveSheet}
               className={`h-9 w-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-md ${
+                isSaved
+                  ? "bg-[#123B5D] text-white"
+                  : "bg-white/90 text-[#172B3A]"
+              }`}
+              aria-label="Simpan ke koleksi"
+            >
+              <Bookmark className={`w-4 h-4 ${isSaved ? "fill-white" : ""}`} />
+            </button>
+            <button
+              type="button"
+              disabled={toggleLikeMutation.isPending}
+              onClick={() => void handleToggleLike()}
+              className={`h-9 px-2.5 rounded-full backdrop-blur-md flex items-center justify-center gap-1 shadow-md text-[11px] font-bold ${
                 isLiked
                   ? "bg-[#D9534F] text-white"
                   : "bg-white/90 text-[#172B3A]"
               }`}
-              aria-label="Favoritkan event"
+              aria-label="Sukai event"
             >
               <Heart className={`w-4 h-4 ${isLiked ? "fill-white" : ""}`} />
+              <span>{likedCount}</span>
             </button>
           </div>
         </div>
@@ -870,6 +952,14 @@ export function EventDetailView({ eventId }: EventDetailViewProps) {
           }}
         />
       )}
+
+      {/* Save to Collection Bottom Sheet */}
+      <SaveToCollectionSheet
+        open={isCollectionSheetOpen}
+        onOpenChange={setIsCollectionSheetOpen}
+        eventId={event.id}
+        eventName={event.name}
+      />
     </div>
   );
 }

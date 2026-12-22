@@ -41,15 +41,15 @@ import {
   profileFormSchema,
 } from "@/features/auth/interface/auth.schema";
 import { useMyOrders } from "@/features/orders/hooks/order.hook";
+import {
+  useEventCollections,
+  useLikedEventIds,
+} from "@/features/events/hooks/event.hook";
 import { getStoredAuthUser, hasValidAuthSession } from "@/utils/token";
-import { wishlistService } from "@/services/wishlistService";
 import { BRAND_NAME } from "@/utils/config";
 
 export function ProfileView() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => hasValidAuthSession());
-  const [favoritesCount, setFavoritesCount] = useState(
-    () => wishlistService.getWishlist().length,
-  );
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [editDisplayName, setEditDisplayName] = useState("");
@@ -66,14 +66,9 @@ export function ProfileView() {
     const syncAuth = () => {
       setIsLoggedIn(hasValidAuthSession());
     };
-    const syncWishlist = () => {
-      setFavoritesCount(wishlistService.getWishlist().length);
-    };
     window.addEventListener("ayotrip_user_updated", syncAuth);
-    window.addEventListener("ayotrip_wishlist_updated", syncWishlist);
     return () => {
       window.removeEventListener("ayotrip_user_updated", syncAuth);
-      window.removeEventListener("ayotrip_wishlist_updated", syncWishlist);
     };
   }, []);
 
@@ -86,6 +81,15 @@ export function ProfileView() {
     { page: 1, limit: 1 },
     { enabled: isLoggedIn },
   );
+  const { data: likedIdsRes } = useLikedEventIds({ enabled: isLoggedIn });
+  const { data: collectionsRes } = useEventCollections(
+    { page: 1, limit: 50 },
+    { enabled: isLoggedIn },
+  );
+
+  const favoritesCount =
+    (likedIdsRes?.data?.eventIds?.length ?? 0) +
+    (collectionsRes?.meta?.total ?? collectionsRes?.data?.length ?? 0);
 
   const signOutMutation = useSignOut();
   const updateProfileMutation = useUpdateProfile();

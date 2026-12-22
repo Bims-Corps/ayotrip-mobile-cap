@@ -7,12 +7,16 @@ import type {
   DeparturePublicListItem,
   DeparturePublicListQueryParams,
   EventAttributeItem,
+  EventCollectionDetailResponse,
+  EventCollectionSummary,
   EventDepartureAddonItem,
   EventDepartureListResponse,
   EventDetailResponse,
+  EventLikeToggleResponse,
   EventListQueryParams,
   EventListResponse,
   EventTypeListResponse,
+  LikedEventItem,
 } from "@/features/events/interface/event.type";
 
 export const eventApi = {
@@ -141,6 +145,126 @@ export const eventApi = {
       params: { page: 1, limit: 100, sort: "asc" },
       paramsSerializer: { indexes: null },
     });
+    return data.body;
+  },
+};
+
+export const eventEngagementApi = {
+  toggleLike: async (
+    eventId: string,
+    action: "toggle" | "like" | "unlike" = "toggle",
+  ) => {
+    const { data } = await api.post<
+      SuccessApiResponse<EventLikeToggleResponse>
+    >(`/event/${eventId}/like`, { action });
+    return data.body;
+  },
+
+  likedIds: async () => {
+    const { data } = await api.get<
+      SuccessApiResponse<{ eventIds: string[] }>
+    >("/event/likes/ids");
+    return data.body;
+  },
+
+  listLiked: async (params?: {
+    page?: number;
+    limit?: number;
+    sort?: "asc" | "desc";
+    search?: string;
+  }) => {
+    const { data } = await api.get<SuccessListApiResponse<LikedEventItem[]>>(
+      "/event/likes",
+      {
+        params,
+        paramsSerializer: { indexes: null },
+      },
+    );
+    return data.body;
+  },
+
+  listCollections: async (params?: {
+    page?: number;
+    limit?: number;
+    sort?: "asc" | "desc";
+    search?: string;
+    eventId?: string;
+  }) => {
+    const { data } = await api.get<
+      SuccessListApiResponse<EventCollectionSummary[]>
+    >("/event/collections", {
+      params,
+      paramsSerializer: { indexes: null },
+    });
+    return data.body;
+  },
+
+  createCollection: async (payload: {
+    title: string;
+    description?: string;
+  }) => {
+    const { data } = await api.post<
+      SuccessApiResponse<EventCollectionSummary>
+    >("/event/collections", payload);
+    return data.body;
+  },
+
+  collectionDetail: async (
+    collectionId: string,
+    params?: {
+      page?: number;
+      limit?: number;
+      sort?: "asc" | "desc";
+      search?: string;
+    },
+  ) => {
+    const { data } = await api.get<
+      SuccessApiResponse<EventCollectionDetailResponse>
+    >(`/event/collections/${collectionId}`, {
+      params,
+      paramsSerializer: { indexes: null },
+    });
+    return data.body;
+  },
+
+  updateCollection: async (
+    collectionId: string,
+    payload: { title?: string; description?: string | null },
+  ) => {
+    const { data } = await api.patch<
+      SuccessApiResponse<EventCollectionSummary>
+    >(`/event/collections/${collectionId}`, payload);
+    return data.body;
+  },
+
+  deleteCollection: async (collectionId: string) => {
+    const { data } = await api.delete<
+      SuccessApiResponse<{ id: string; deleted: boolean }>
+    >(`/event/collections/${collectionId}`);
+    return data.body;
+  },
+
+  addToCollection: async (collectionId: string, eventId: string) => {
+    const { data } = await api.post<
+      SuccessApiResponse<{
+        collectionId: string;
+        eventId: string;
+        addedAt: string;
+        itemCount: number;
+      }>
+    >(`/event/collections/${collectionId}/items`, { eventId });
+    return data.body;
+  },
+
+  removeFromCollection: async (collectionId: string, eventId: string) => {
+    const { data } = await api.delete<
+      SuccessApiResponse<{
+        collectionId: string;
+        eventId: string;
+        removed: boolean;
+        itemCount: number;
+      }>
+    >(`/event/collections/${collectionId}/items/${eventId}`);
     return data.body;
   },
 };

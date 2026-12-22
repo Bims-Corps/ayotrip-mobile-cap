@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUpDown,
@@ -23,7 +23,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEventList, useEventTypes } from "@/features/events/hooks/event.hook";
+import {
+  useEventList,
+  useEventTypes,
+  useLikedEventIds,
+  useToggleEventLike,
+} from "@/features/events/hooks/event.hook";
 import type {
   EventListResponse,
   TripType,
@@ -34,9 +39,9 @@ import {
   getPrimaryGalleryItem,
   isVideoGalleryItem,
 } from "@/features/events/components/event.utils";
-import { wishlistService } from "@/services/wishlistService";
 import { BRAND_NAME } from "@/utils/config";
 import { stripHtml } from "@/utils/helper";
+import { hasValidAuthSession } from "@/utils/token";
 
 type SortOption =
   | "newest"
@@ -57,6 +62,9 @@ const SORT_MAP: Record<
 };
 
 export function EventExploreView() {
+  const navigate = useNavigate();
+  const isLoggedIn = hasValidAuthSession();
+
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedTripType, setSelectedTripType] = useState<"ALL" | TripType>(
@@ -65,9 +73,6 @@ export function EventExploreView() {
   const [selectedTypeId, setSelectedTypeId] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [page, setPage] = useState(1);
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
-    wishlistService.getWishlist(),
-  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -77,14 +82,9 @@ export function EventExploreView() {
     return () => window.clearTimeout(timer);
   }, [searchInput]);
 
-  useEffect(() => {
-    const syncWishlist = () => {
-      setFavoriteIds(wishlistService.getWishlist());
-    };
-    window.addEventListener("ayotrip_wishlist_updated", syncWishlist);
-    return () =>
-      window.removeEventListener("ayotrip_wishlist_updated", syncWishlist);
-  }, []);
+  const { data: likedIdsRes } = useLikedEventIds({ enabled: isLoggedIn });
+  const toggleLikeMutation = useToggleEventLike();
+  const favoriteIds = isLoggedIn ? (likedIdsRes?.data?.eventIds ?? []) : [];
 
   const sortConfig = SORT_MAP[sortBy];
   const queryParams = useMemo(
@@ -118,11 +118,15 @@ export function EventExploreView() {
   const handleToggleFavorite = (e: React.MouseEvent, eventId: string) => {
     e.preventDefault();
     e.stopPropagation();
-    const added = wishlistService.toggleWishlist(eventId);
-    setFavoriteIds(wishlistService.getWishlist());
-    toast.success(
-      added ? "Event disimpan ke Favorit!" : "Dihapus dari Favorit.",
-    );
+    if (!hasValidAuthSession()) {
+      toast.warning("Login Diperlukan", {
+        description: "Silakan masuk untuk menyukai event.",
+      });
+      navigate({ to: "/login", search: { redirect: "/events" } });
+      return;
+    }
+    if (toggleLikeMutation.isPending) return;
+    toggleLikeMutation.mutate({ eventId, action: "toggle" });
   };
 
   const handleShare = (e: React.MouseEvent, item: EventListResponse) => {

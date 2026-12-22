@@ -156,6 +156,9 @@ export interface EventDetailResponse {
   updatedAt: string;
   liked: number;
   attended: number;
+  isLiked?: boolean;
+  isSaved?: boolean;
+  savedCollectionIds?: string[];
   provider: {
     id?: string;
     brandName: string;
@@ -244,6 +247,72 @@ export interface DeparturePublicListItem {
       displayName: string;
     } | null;
   };
+}
+
+export interface EventLikeToggleResponse {
+  eventId: string;
+  isLiked: boolean;
+  liked: number;
+}
+
+export interface EngagementEventSummary {
+  id: string;
+  providerId: string;
+  destinationId: string | null;
+  slug: string;
+  name: string;
+  dayDuration: number;
+  seatCapacity: number;
+  summary?: string | null;
+  description: string;
+  isOnAir: boolean;
+  isAllowAddon: boolean;
+  gallery?: EventGalleryItem[];
+  regencyId: string | null;
+  typeId: string;
+  startPrice: string;
+  tripType: TripType | string;
+  liked: number;
+  attended: number;
+  createdAt: string;
+  updatedAt: string;
+  destination?: EventDestinationSummary | null;
+  eventRegency?: EventRegencySummary | null;
+  provider?: EventProviderSummary | null;
+}
+
+export interface LikedEventItem {
+  likedAt: string;
+  event: EngagementEventSummary;
+}
+
+export interface EventCollectionSummary {
+  id: string;
+  accountId: string;
+  title: string;
+  description?: string | null;
+  createdAt: string;
+  updatedAt?: string | null;
+  itemCount: number;
+  previewImages: string[];
+  eventIds: string[];
+  containsEvent?: boolean;
+}
+
+export interface EventCollectionItemRecord {
+  addedAt: string;
+  event: EngagementEventSummary;
+}
+
+export interface EventCollectionDetailResponse {
+  id: string;
+  accountId: string;
+  title: string;
+  description?: string | null;
+  createdAt: string;
+  updatedAt?: string | null;
+  itemCount: number;
+  items: EventCollectionItemRecord[];
 }
 
 export interface DeparturePublicListQueryParams {
